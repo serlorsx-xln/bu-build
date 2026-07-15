@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.cursor
+test-results
+playwright-report
+coverage
+*.md
+.env
+.env.*
+!.env.example
+.DS_Store
+tsconfig.tsbuildinfo
+e2e

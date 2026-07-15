@@ -1,10 +1,9 @@
-// Applies prisma/sql/setup.sql (FTS, trigram, NOTIFY triggers) after `prisma db push`.
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { Client } from "pg";
+import { fileURLToPath } from "node:url";
+import pg from "pg";
 
-// tsx doesn't auto-load .env the way the Prisma CLI does.
+// Native ESM runner (no tsx) for production migrate entrypoint.
 try {
   if (!process.env.DATABASE_URL) process.loadEnvFile(".env");
 } catch {
@@ -18,11 +17,11 @@ async function main() {
   if (!url) throw new Error("DATABASE_URL is not set");
 
   const sql = readFileSync(join(__dirname, "sql", "setup.sql"), "utf8");
-  const client = new Client({ connectionString: url });
+  const client = new pg.Client({ connectionString: url });
   await client.connect();
   try {
     await client.query(sql);
-    console.log("Applied prisma/sql/setup.sql ✓");
+    console.log("Applied prisma/sql/setup.sql");
   } finally {
     await client.end();
   }
