@@ -26,17 +26,12 @@ ENV NEXT_PUBLIC_APP_NAME=$NEXT_PUBLIC_APP_NAME
 ENV NODE_ENV=production
 RUN pnpm build
 
-# Isolated prisma CLI (avoids copying the fat pnpm store into runtime)
-FROM base AS prisma-cli
-RUN npm install -g prisma@6.19.3 --omit=dev
-
-# Lean runtime: Next standalone + prisma CLI for boot migrations only
+# Lean runtime: Next standalone + global prisma CLI for boot migrations
 FROM base AS runner
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
-# Cap V8 heap so a spike does not thrash a small VPS
 ENV NODE_OPTIONS=--max-old-space-size=384
 WORKDIR /app
 
@@ -45,11 +40,13 @@ COPY --from=builder /app/messages ./messages
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/prisma ./prisma
-COPY --from=prisma-cli /usr/local/lib/node_modules/prisma /usr/local/lib/node_modules/prisma
-COPY --from=prisma-cli /usr/local/lib/node_modules/@prisma /usr/local/lib/node_modules/@prisma
-COPY --from=prisma-cli /usr/local/bin/prisma /usr/local/bin/prisma
 COPY deploy/docker-entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+
+# Install prisma CLI into this stage (engines nest under the prisma package;
+# do not COPY a top-level @prisma path from `npm install -g`).
+RUN npm install -g prisma@6.19.3 --omit=dev \
+  && chmod +x /entrypoint.sh \
+  && prisma -v
 
 EXPOSE 3000
 ENTRYPOINT ["/entrypoint.sh"]
