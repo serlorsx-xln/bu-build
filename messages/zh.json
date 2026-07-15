@@ -116,7 +116,6 @@
     "panelTitle": "发布项目，找到队友",
     "panelBody": "使用 @{domain} 邮箱登录，分享你的作品并与其他同学建立联系。",
     "exploreBeforeLogin": "无需登录即可浏览项目",
-    "onlyBuEmail": "仅 @{domain} 邮箱可登录。",
     "checkEmail": "请查收邮箱中的验证码。",
     "devModeTitle": "开发模式",
     "devModeDescription": "你的验证码是 {code}",

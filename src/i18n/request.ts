@@ -1,37 +1,19 @@
 import { getRequestConfig } from "next-intl/server";
 import { getUserLocale } from "./locale";
 import { defaultLocale } from "./config";
-
-type Dict = { [key: string]: string | Dict };
-
-function deepMerge(base: Dict, override: Dict): Dict {
-  const out: Dict = { ...base };
-  for (const [key, value] of Object.entries(override)) {
-    const existing = out[key];
-    if (
-      value &&
-      typeof value === "object" &&
-      existing &&
-      typeof existing === "object"
-    ) {
-      out[key] = deepMerge(existing as Dict, value as Dict);
-    } else {
-      out[key] = value;
-    }
-  }
-  return out;
-}
+import { deepMergeMessages, type MessageDict } from "./deep-merge";
 
 export default getRequestConfig(async () => {
   const locale = await getUserLocale();
 
-  const base = (await import(`../../messages/${defaultLocale}.json`)).default;
+  const base = (await import(`../../messages/${defaultLocale}.json`))
+    .default as MessageDict;
   const messages =
     locale === defaultLocale
       ? base
-      : deepMerge(
+      : deepMergeMessages(
           base,
-          (await import(`../../messages/${locale}.json`)).default,
+          (await import(`../../messages/${locale}.json`)).default as MessageDict,
         );
 
   return { locale, messages };

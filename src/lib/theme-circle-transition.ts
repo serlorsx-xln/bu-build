@@ -5,19 +5,21 @@ export type ThemeTransitionOrigin = {
   clientY: number;
 };
 
-/** Snappy timing with circle reveal keyframes (not cross-fade). */
-const TRANSITION_MS = 500;
-const REDUCED_MOTION_MS = 320;
-const THEME_EASING = "ease-in-out";
+/** Keep short - View Transitions already cost a full-page snapshot. */
+const TRANSITION_MS = 420;
+const REDUCED_MOTION_MS = 220;
+const THEME_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
 const THEME_CLASSES: ThemeMode[] = ["light", "dark"];
 
 let transitionLock = false;
 
+type ViewTransition = {
+  ready: Promise<void>;
+  finished: Promise<void>;
+};
+
 type DocumentWithViewTransition = Document & {
-  startViewTransition?: (callback: () => void | Promise<void>) => {
-    ready: Promise<void>;
-    finished: Promise<void>;
-  };
+  startViewTransition?: (callback: () => void | Promise<void>) => ViewTransition;
 };
 
 export function readCurrentThemeFromDocument(): ThemeMode {
@@ -60,41 +62,35 @@ function runInstantThemeChange(next: ThemeMode, syncState: () => void) {
   syncState();
 }
 
-function waitForPaint() {
-  return new Promise<void>((resolve) => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => resolve());
-    });
-  });
-}
-
-function injectCircleRevealKeyframes(
-  x: number,
-  y: number,
-  radius: number,
-  duration: number,
-) {
-  const styleId = `theme-circle-keyframes-${Date.now()}`;
-  const style = document.createElement("style");
-  style.id = styleId;
-  style.textContent = `
-    ::view-transition-new(root) {
-      animation: ${styleId} ${duration}ms ${THEME_EASING} forwards !important;
-      will-change: clip-path;
-    }
-    @keyframes ${styleId} {
-      from {
-        clip-path: circle(0px at ${x}px ${y}px);
-        -webkit-clip-path: circle(0px at ${x}px ${y}px);
-      }
-      to {
-        clip-path: circle(${radius}px at ${x}px ${y}px);
-        -webkit-clip-path: circle(${radius}px at ${x}px ${y}px);
-      }
-    }
-  `;
-  document.head.appendChild(style);
-  return style;
+/**
+ * Prefer the control's center so the reveal is anchored to the toggle,
+ * not a slight offset from the click point (or viewport center if coords race).
+ */
+export function originFromEventTarget(
+  event: { currentTarget?: EventTarget | null; clientX?: number; clientY?: number },
+): ThemeTransitionOrigin | null {
+  const el = event.currentTarget;
+  if (
+    el &&
+    typeof el === "object" &&
+    "getBoundingClientRect" in el &&
+    typeof (el as Element).getBoundingClientRect === "function"
+  ) {
+    const rect = (el as Element).getBoundingClientRect();
+    return {
+      clientX: rect.left + rect.width / 2,
+      clientY: rect.top + rect.height / 2,
+    };
+  }
+  if (
+    typeof event.clientX === "number" &&
+    typeof event.clientY === "number" &&
+    Number.isFinite(event.clientX) &&
+    Number.isFinite(event.clientY)
+  ) {
+    return { clientX: event.clientX, clientY: event.clientY };
+  }
+  return null;
 }
 
 async function runViewTransitionReveal(
@@ -113,7 +109,6 @@ async function runViewTransitionReveal(
   const x = origin?.clientX ?? window.innerWidth / 2;
   const y = origin?.clientY ?? window.innerHeight / 2;
   const radius = circleRadius(x, y);
-  const keyframesStyle = injectCircleRevealKeyframes(x, y, radius, duration);
 
   root.style.setProperty("--theme-transition-duration", `${duration}ms`);
   root.classList.add("theme-transition-active");
@@ -121,12 +116,27 @@ async function runViewTransitionReveal(
   const doc = document as DocumentWithViewTransition;
 
   try {
-    await waitForPaint();
-
     const transition = doc.startViewTransition!(() => {
       applyThemeToDocument(next);
       syncState();
     });
+
+    // Animate after VT snapshots exist - CSS injected earlier often resolves
+    // clip-path against the wrong box (looks like it expands from the center).
+    await transition.ready;
+    const newRoot = document.documentElement;
+    newRoot.animate(
+      [
+        { clipPath: `circle(0px at ${x}px ${y}px)` },
+        { clipPath: `circle(${radius}px at ${x}px ${y}px)` },
+      ],
+      {
+        duration,
+        easing: THEME_EASING,
+        fill: "forwards",
+        pseudoElement: "::view-transition-new(root)",
+      },
+    );
 
     await transition.finished;
   } catch {
@@ -135,12 +145,11 @@ async function runViewTransitionReveal(
     transitionLock = false;
     root.classList.remove("theme-transition-active");
     root.style.removeProperty("--theme-transition-duration");
-    keyframesStyle.remove();
   }
 }
 
 /**
- * Circular color reveal — layout stays frozen; new theme colors expand from the origin point.
+ * Circular color reveal - layout stays frozen; new theme colors expand from the origin point.
  */
 export function runThemeCircleTransition(
   next: ThemeMode,

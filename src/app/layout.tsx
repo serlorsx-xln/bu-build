@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { env } from "@/lib/env";
 import { isRtl } from "@/i18n/config";
+import { asStringArray } from "@/i18n/deep-merge";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
@@ -48,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s · ${env.appName}`,
     },
     description: t("defaultDescription"),
-    keywords: t.raw("keywords") as string[],
+    keywords: asStringArray(t.raw("keywords")),
     openGraph: {
       title: t("defaultTitle", { appName: env.appName }),
       description: t("defaultDescription"),

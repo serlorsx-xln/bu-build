@@ -15,6 +15,7 @@ import { completeOnboardingAction, checkUsernameAction } from "../actions";
 import { slugify, cn } from "@/lib/utils";
 import { useFieldErrors } from "@/hooks/use-field-errors";
 import { FieldError } from "@/components/field-error";
+import { asStringArray } from "@/i18n/deep-merge";
 
 export function OnboardingFlow({ defaultName }: { defaultName: string }) {
   const router = useRouter();
@@ -33,8 +34,8 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
   const [interests, setInterests] = React.useState<string[]>([]);
   const { clear, applyResult, fieldProps, errorMessage } = useFieldErrors();
 
-  const skillSuggestions = t.raw("skillSuggestions") as string[];
-  const interestSuggestions = t.raw("interestSuggestions") as string[];
+  const skillSuggestions = asStringArray(t.raw("skillSuggestions"));
+  const interestSuggestions = asStringArray(t.raw("interestSuggestions"));
 
   React.useEffect(() => {
     if (!usernameTouched && name) setUsername(slugify(name).replace(/-/g, ""));

@@ -116,7 +116,6 @@
     "panelTitle": "プロジェクトを投稿して、仲間を見つけよう",
     "panelBody": "@{domain} のメールでログインし、つくっているものを共有して他の学生とつながろう。",
     "exploreBeforeLogin": "ログインせずにプロジェクトを見る",
-    "onlyBuEmail": "@{domain} のメールのみログインできます。",
     "checkEmail": "受信トレイのコードを確認してください。",
     "devModeTitle": "開発モード",
     "devModeDescription": "コードは {code} です",

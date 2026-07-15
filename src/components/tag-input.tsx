@@ -43,7 +43,7 @@ export function TagInput({
 
   const remove = (i: number) => onChange(value.filter((_, idx) => idx !== i));
 
-  const filtered = suggestions
+  const filtered = (Array.isArray(suggestions) ? suggestions : [])
     .filter(
       (s) =>
         (resolveLabel?.(s) ?? s).toLowerCase().includes(draft.toLowerCase()) &&

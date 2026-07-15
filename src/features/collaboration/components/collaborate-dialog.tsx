@@ -28,6 +28,7 @@ import { RoleLabel } from "@/components/role-label";
 import { useFieldErrors } from "@/hooks/use-field-errors";
 import { COLLAB_TYPES } from "@/lib/constants";
 import { createCollabRequestAction } from "../actions";
+import { asStringArray } from "@/i18n/deep-merge";
 import { cn } from "@/lib/utils";
 
 export function CollaborateDialog({
@@ -57,7 +58,7 @@ export function CollaborateDialog({
     }
   }, [openRoles]);
 
-  const presets = (t.raw(`presets.${type}`) as string[]) ?? [];
+  const presets = asStringArray(t.raw(`presets.${type}`));
 
   function submit() {
     start(async () => {

@@ -116,7 +116,6 @@
     "panelTitle": "Post projects. Find teammates.",
     "panelBody": "Sign in with your @{domain} email to share what you're building and connect with other students.",
     "exploreBeforeLogin": "Explore projects without signing in",
-    "onlyBuEmail": "Only @{domain} emails can sign in.",
     "checkEmail": "Check your inbox for the code.",
     "devModeTitle": "Dev mode",
     "devModeDescription": "Your code is {code}",
