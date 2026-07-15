@@ -82,10 +82,7 @@ export function AuthForm({
             }
           >
             {stage === "email" && !isMinimal ? (
-              <>
-                {t("signInSubtitle")}{" "}
-                <span className="font-medium text-foreground">@{domain}</span>
-              </>
+              t("signInSubtitle", { domain })
             ) : stage === "code" ? (
               t("codeSentTo", { email })
             ) : null}
@@ -104,7 +101,7 @@ export function AuthForm({
                 type="email"
                 autoFocus
                 autoComplete="email"
-                placeholder={t("emailPlaceholder")}
+                placeholder={t("emailPlaceholder", { domain })}
                 className={cn("pl-10", fieldProps("email").className)}
                 aria-invalid={fieldProps("email")["aria-invalid"]}
                 value={email}

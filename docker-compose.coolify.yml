@@ -36,7 +36,7 @@ services:
       DIRECT_DATABASE_URL: ${DIRECT_DATABASE_URL}
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
       NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-BU Build}
-      ALLOWED_EMAIL_DOMAIN: ${ALLOWED_EMAIL_DOMAIN:-bu.ac.th}
+      ALLOWED_EMAIL_DOMAIN: ${ALLOWED_EMAIL_DOMAIN:-bumail.net}
       AUTH_SECRET: ${AUTH_SECRET}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       EMAIL_FROM: ${EMAIL_FROM:-BU Build <login@bubuild.slynxstudio.net>}
@@ -47,7 +47,7 @@ services:
       R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
       R2_BUCKET: ${R2_BUCKET:-}
       R2_PUBLIC_URL: ${R2_PUBLIC_URL:-}
-      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@bu.ac.th}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@bumail.net}
       SEED_DEMO: ${SEED_DEMO:-false}
     volumes:
       - bubuild_uploads:/app/public/uploads

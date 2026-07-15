@@ -33,7 +33,7 @@ export default async function AuthLayout({
               {t("auth.panelTitle")}
             </h1>
             <p className="mt-4 leading-relaxed text-white/80">
-              {t("auth.panelBody")}
+              {t("auth.panelBody", { domain: env.allowedEmailDomain })}
             </p>
           </div>
           <p className="mt-12 text-xs text-white/60">

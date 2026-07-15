@@ -38,7 +38,7 @@ assertProductionEnv();
 export const env = {
   appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
   appName: process.env.NEXT_PUBLIC_APP_NAME ?? "BU Build",
-  allowedEmailDomain: process.env.ALLOWED_EMAIL_DOMAIN ?? "bu.ac.th",
+  allowedEmailDomain: process.env.ALLOWED_EMAIL_DOMAIN ?? "bumail.net",
   authSecret: process.env.AUTH_SECRET ?? INSECURE_DEFAULT,
   resendApiKey: process.env.RESEND_API_KEY ?? "",
   emailFrom: process.env.EMAIL_FROM ?? "BU Build <login@bubuild.local>",
@@ -62,5 +62,5 @@ export const env = {
     bucket: process.env.R2_BUCKET ?? "",
     publicUrl: process.env.R2_PUBLIC_URL ?? "",
   },
-  seedAdminEmail: process.env.SEED_ADMIN_EMAIL ?? "admin@bu.ac.th",
+  seedAdminEmail: process.env.SEED_ADMIN_EMAIL ?? "admin@bumail.net",
 } as const;
