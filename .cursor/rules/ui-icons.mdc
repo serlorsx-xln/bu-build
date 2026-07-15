@@ -1,0 +1,32 @@
+---
+description: Icon and copy conventions for Agenda web UI
+globs:
+  - apps/web/src/**/*.tsx
+  - apps/web/src/**/*.ts
+---
+
+# UI icons and copy
+
+## Icons
+
+Import semantic icons from `@/lib/icons` for list actions and send flows:
+
+- `IconEdit`, `IconDelete`, `IconPlus`, `IconSend`, `IconLoader`
+- Never use `Play` for send actions
+- Never use `ExternalLink` on in-app dashboard links (text-only links are fine)
+
+`FieldHint` / `IconHelp` belong on form labels only — not on list cards.
+
+Nav and marketing feature grids may import from `lucide-react` directly when no semantic export exists.
+
+## Copy (TH/EN)
+
+Follow `common.glossary` in `messages/th.json`:
+
+- งานส่งข้อความ / send job (not send plan)
+- ข้อความสำเร็จรูป / message template
+- กลุ่มที่จะส่ง / groups to send to
+- คำตอบอัตโนมัติ / auto-reply (nav + page title use the same term)
+- Manual send button: **ส่งกลุ่มถัดไป** / **Send next group**
+
+Keep `pnpm i18n:check` passing when adding keys.

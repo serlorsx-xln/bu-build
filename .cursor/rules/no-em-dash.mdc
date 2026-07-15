@@ -1,0 +1,24 @@
+---
+description: Never use em/en dashes in product copy - use ASCII hyphen only
+alwaysApply: true
+---
+
+# Hyphen only (no em dash / en dash)
+
+Do **not** use em dash (`—` U+2014) or en dash (`–` U+2013) anywhere in product-facing text.
+
+Use a normal hyphen-minus (`-` U+002D) instead.
+
+Applies to:
+- `apps/web/messages/**/*.json` (TH/EN copy)
+- UI strings, metadata, OG/alt text, emails, toasts
+- Empty placeholders (use `"-"` not `"—"`)
+- Ranges in copy (e.g. `1-2 minutes`, not `1–2`)
+
+Code comments may follow the same rule for consistency.
+
+Examples:
+- Bad: `ทดลองหมดแล้ว — เลือกแพ็ก`
+- Good: `ทดลองหมดแล้ว - เลือกแพ็ก`
+- Bad: `Account locked — pay to continue`
+- Good: `Account locked - pay to continue`

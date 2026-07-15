@@ -1,0 +1,33 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "next": {
+    "entry": [
+      "next.config.{js,ts}",
+      "src/app/**/{page,layout,loading,error,global-error,not-found,opengraph-image,robots,sitemap,manifest}.{js,jsx,ts,tsx}",
+      "src/app/**/route.{js,ts}",
+      "src/middleware.{js,ts}"
+    ]
+  },
+  "entry": [
+    "src/lib/jobs/**/*.ts",
+    "src/components/pwa-register.tsx",
+    "e2e/**/*.ts",
+    "scripts/**/*.ts",
+    "public/sw.js"
+  ],
+  "project": ["src/**/*.{ts,tsx}", "e2e/**/*.ts"],
+  "ignore": ["deploy/**"],
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": [
+    "eslint",
+    "eslint-config-next",
+    "@eslint/js",
+    "tailwindcss",
+    "tw-animate-css",
+    "@tailwindcss/postcss"
+  ],
+  "ignoreIssues": {
+    "src/components/ui/**": ["exports", "types"],
+    "e2e/helpers/**": ["exports"]
+  }
+}
