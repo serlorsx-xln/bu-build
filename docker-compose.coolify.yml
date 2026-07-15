@@ -22,9 +22,9 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
-    # Keep DB from starving the host during Next builds/spikes
-    mem_limit: 512m
-    cpus: "0.75"
+    # little is 2 vCPU / ~3GB - keep DB small next to agenda
+    mem_limit: 256m
+    cpus: "0.4"
 
   app:
     build:
@@ -65,9 +65,9 @@ services:
       timeout: 5s
       retries: 3
       start_period: 45s
-    # Cap runtime so a compile spike elsewhere or runaway GC cannot peg the VPS
-    mem_limit: 768m
-    cpus: "1.0"
+    # Cap runtime for little (shared with agenda) - idle target ~20% host CPU
+    mem_limit: 512m
+    cpus: "0.5"
 
 volumes:
   bubuild_pg:
