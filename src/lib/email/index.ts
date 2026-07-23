@@ -9,7 +9,7 @@ export async function sendOtpEmail(to: string, code: string): Promise<void> {
   const locale = await getLocale();
   const t = await getTranslations({ locale, namespace: "auth.email" });
 
-  if (env.devLogOtp || !resend) {
+  if (env.devLogOtp || env.demoFixedOtp || !resend) {
     console.log(`\n[BU Build] OTP for ${to}: ${code}\n`);
     return;
   }

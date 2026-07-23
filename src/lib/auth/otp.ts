@@ -16,6 +16,7 @@ function hashCode(email: string, code: string): string {
 const E2E_FIXED_CODE = "123456";
 
 function generateCode(): string {
+  if (env.demoFixedOtp) return env.demoFixedOtp;
   if (env.e2eTestMode) return E2E_FIXED_CODE;
   // 6-digit numeric, cryptographically random
   const buf = new Uint32Array(1);

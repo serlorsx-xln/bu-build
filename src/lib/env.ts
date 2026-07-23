@@ -28,12 +28,23 @@ function assertProductionEnv(): void {
     );
   }
 
+  const demoOtp = (process.env.DEMO_FIXED_OTP ?? "").trim();
+  if (demoOtp && !/^\d{6}$/.test(demoOtp)) {
+    throw new Error("DEMO_FIXED_OTP must be exactly 6 digits when set.");
+  }
+
   if (!process.env.DATABASE_URL) {
     throw new Error("DATABASE_URL is required in production.");
   }
 }
 
 assertProductionEnv();
+
+/** Temporary demo login bypass - remove DEMO_FIXED_OTP after the demo. */
+const demoFixedOtp = (() => {
+  const raw = (process.env.DEMO_FIXED_OTP ?? "").trim();
+  return /^\d{6}$/.test(raw) ? raw : null;
+})();
 
 export const env = {
   appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
@@ -42,6 +53,7 @@ export const env = {
   authSecret: process.env.AUTH_SECRET ?? INSECURE_DEFAULT,
   resendApiKey: process.env.RESEND_API_KEY ?? "",
   emailFrom: process.env.EMAIL_FROM ?? "BU Build <login@bubuild.local>",
+  demoFixedOtp,
   devLogOtp: isProd
     ? false
     : (process.env.DEV_LOG_OTP ?? "true").toLowerCase() === "true" ||

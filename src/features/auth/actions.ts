@@ -54,7 +54,12 @@ export async function requestOtpAction(
       data: { action: "otp.request", entity: "auth", meta: { email }, ip },
     });
 
-    return { devCode: env.devLogOtp || env.e2eTestMode ? code : undefined };
+    return {
+      devCode:
+        env.devLogOtp || env.e2eTestMode || env.demoFixedOtp
+          ? code
+          : undefined,
+    };
   });
 }
 
