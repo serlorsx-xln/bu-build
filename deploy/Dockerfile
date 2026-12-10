@@ -40,13 +40,18 @@ COPY --from=builder /app/messages ./messages
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/prisma ./prisma
+# prisma/seed.ts imports ../src/lib/constants (dependency-free) - only used
+# when SEED_DEMO=true at boot, see deploy/docker-entrypoint.sh.
+COPY --from=builder /app/src/lib/constants.ts ./src/lib/constants.ts
 COPY deploy/docker-entrypoint.sh /entrypoint.sh
 
 # Install prisma CLI into this stage (engines nest under the prisma package;
 # do not COPY a top-level @prisma path from `npm install -g`).
-RUN npm install -g prisma@6.19.3 --omit=dev \
+# tsx runs prisma/seed.ts at boot when SEED_DEMO=true (matches pnpm-lock).
+RUN npm install -g prisma@6.19.3 tsx@4.22.4 --omit=dev \
   && chmod +x /entrypoint.sh \
-  && prisma -v
+  && prisma -v \
+  && tsx --version
 
 EXPOSE 3000
 ENTRYPOINT ["/entrypoint.sh"]
