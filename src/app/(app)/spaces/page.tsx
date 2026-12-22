@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
 import Link from "next/link";
-import { AppImage } from "@/components/app-image";
 import { getTranslations } from "next-intl/server";
 import { ChevronRight, Lock, Users } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -10,7 +9,7 @@ import { EmptyState } from "@/components/empty-state";
 import { CreateSpaceDialog } from "@/features/spaces/components/create-space-dialog";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
-import { hueFor } from "@/components/user-avatar";
+import { SpaceIcon } from "@/features/spaces/components/space-icon";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");
@@ -53,26 +52,7 @@ export default async function SpacesPage() {
                 href={`/spaces/${s.slug}`}
                 className="group flex items-center gap-4 px-4 py-4 transition-colors hover:bg-foreground/[0.025] sm:px-5"
               >
-                <div
-                  className="cover-poster flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl"
-                  style={
-                    { "--poster-l": 0.46, "--poster-c": 0.11, "--poster-h": hueFor(s.name) } as React.CSSProperties
-                  }
-                >
-                  {s.iconUrl ? (
-                    <AppImage
-                      src={s.iconUrl}
-                      alt=""
-                      width={48}
-                      height={48}
-                      className="size-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-lg font-semibold">
-                      {s.name.slice(0, 1).toUpperCase()}
-                    </span>
-                  )}
-                </div>
+                <SpaceIcon name={s.name} iconUrl={s.iconUrl} />
                 <div className="min-w-0 flex-1">
                   <p className="flex min-w-0 items-center gap-1.5 text-[0.9688rem] font-semibold tracking-[-0.01em]">
                     <span className="truncate">{s.name}</span>

@@ -41,6 +41,9 @@
   --muted: oklch(0.955 0.003 85);
   --muted-foreground: oklch(0.5 0.006 85);
 
+  /* Anything without an image. One grey, never tinted per item. */
+  --placeholder: oklch(0.935 0.003 85);
+
   --accent: oklch(0.95 0.003 85);
   --accent-foreground: oklch(0.22 0.004 85);
 
@@ -90,6 +93,8 @@
   --muted: oklch(0.235 0.003 85);
   --muted-foreground: oklch(0.68 0.005 85);
 
+  --placeholder: oklch(0.265 0.003 85);
+
   --accent: oklch(0.25 0.003 85);
   --accent-foreground: oklch(0.95 0.002 85);
 
@@ -128,6 +133,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-placeholder: var(--placeholder);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
@@ -381,23 +387,6 @@
       top: 0.75rem;
       right: 0.75rem;
     }
-  }
-  /*
-    Poster cover: used when a project has no image.
-    A quiet paper tint per category with the category glyph in matching ink,
-    so a board without photos stays calm and the real covers stand out.
-    --poster-c/h set per category.
-  */
-  .cover-poster {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    color: oklch(0.45 calc(var(--poster-c, 0.08) * 0.85) var(--poster-h, 260));
-    background: oklch(0.952 calc(var(--poster-c, 0.08) * 0.15) var(--poster-h, 260));
-  }
-  .dark .cover-poster {
-    color: oklch(0.8 calc(var(--poster-c, 0.08) * 0.6) var(--poster-h, 260));
-    background: oklch(0.285 calc(var(--poster-c, 0.08) * 0.28) var(--poster-h, 260));
   }
 }
 

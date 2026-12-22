@@ -1,53 +1,26 @@
 import Link from "next/link";
 import { AppImage } from "@/components/app-image";
 import { CategoryIcon } from "@/components/category-icon";
-import { posterStyle } from "@/lib/category-hue";
 import { cn } from "@/lib/utils";
 
 /**
- * Quiet cover shown when a project has no image: a paper tint per category
- * with the category glyph. No text, because every place that shows a cover
- * already prints the title next to it.
+ * Placeholder for a project without an image: one neutral surface with a
+ * quiet category glyph. The same grey for every category, so the real photos
+ * are the only colour on a board.
  */
-export function PosterCover({
+function CoverPlaceholder({
   categorySlug,
-  categoryLabel,
-  size = "banner",
   className,
 }: {
   categorySlug?: string | null;
-  categoryLabel?: string | null;
-  size?: "thumb" | "banner";
   className?: string;
 }) {
-  if (size === "thumb") {
-    return (
-      <span
-        aria-hidden
-        className={cn("cover-poster @container absolute inset-0 flex items-center justify-center", className)}
-        style={posterStyle(categorySlug)}
-      >
-        <CategoryIcon slug={categorySlug} className="size-[40cqw]" strokeWidth={1.6} />
-      </span>
-    );
-  }
-
   return (
     <span
       aria-hidden
-      className={cn("cover-poster @container absolute inset-0", className)}
-      style={posterStyle(categorySlug)}
+      className={cn("bg-placeholder @container absolute inset-0 flex items-center justify-center text-muted-foreground", className)}
     >
-      {categoryLabel && (
-        <span className="absolute left-[5.5cqw] top-[5cqw] text-[max(0.6875rem,3.2cqw)] font-medium opacity-90">
-          {categoryLabel}
-        </span>
-      )}
-      <CategoryIcon
-        slug={categorySlug}
-        strokeWidth={1.25}
-        className="absolute bottom-[6cqw] right-[5.5cqw] size-[16cqw] opacity-80"
-      />
+      <CategoryIcon slug={categorySlug} strokeWidth={1.5} className="size-[clamp(1.25rem,13cqw,2.5rem)]" />
     </span>
   );
 }
@@ -57,7 +30,6 @@ export function ProjectCover({
   title,
   coverImageUrl,
   categorySlug,
-  categoryLabel,
   layout,
   className,
   tabIndex,
@@ -67,7 +39,6 @@ export function ProjectCover({
   title: string;
   coverImageUrl: string | null;
   categorySlug?: string | null;
-  categoryLabel?: string | null;
   layout: "thumb" | "banner";
   className?: string;
   tabIndex?: number;
@@ -85,7 +56,7 @@ export function ProjectCover({
     const media = coverImageUrl ? (
       <AppImage src={coverImageUrl} alt="" fill className="object-cover" />
     ) : (
-      <PosterCover categorySlug={categorySlug} size="thumb" />
+      <CoverPlaceholder categorySlug={categorySlug} />
     );
     if (!linked) {
       return (
@@ -116,11 +87,7 @@ export function ProjectCover({
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025]"
         />
       ) : (
-        <PosterCover
-          categorySlug={categorySlug}
-          categoryLabel={categoryLabel}
-          className="transition-transform duration-500 ease-out group-hover:scale-[1.025]"
-        />
+        <CoverPlaceholder categorySlug={categorySlug} />
       )}
     </Link>
   );

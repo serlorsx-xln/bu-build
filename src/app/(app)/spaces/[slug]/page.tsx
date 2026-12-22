@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { AppImage } from "@/components/app-image";
 import type { Metadata } from "next";
 import { formatUserLabel } from "@/lib/user-label";
 import { getTranslations } from "next-intl/server";
@@ -17,7 +16,7 @@ import { InviteMemberForm } from "@/features/spaces/components/invite-member-for
 import { ReportDialog } from "@/features/moderation/components/report-dialog";
 import { UserAvatar } from "@/components/user-avatar";
 import { PageBanner } from "@/components/page-banner";
-import { hueFor } from "@/components/user-avatar";
+import { SpaceIcon } from "@/features/spaces/components/space-icon";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 
@@ -56,29 +55,18 @@ export default async function SpacePage({
 
   return (
     <div className="mx-auto flex w-full max-w-[72rem] flex-1 flex-col">
-      <PageBanner src={space.bannerUrl} hue={hueFor(space.name)} heightClass="h-28 sm:h-40" />
+      {space.bannerUrl && (
+        <PageBanner src={space.bannerUrl} heightClass="h-28 sm:h-40" />
+      )}
 
       <div className="flex min-h-0 flex-1 flex-col pt-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-            <div
-              className="cover-poster flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl sm:size-14"
-              style={{ "--poster-c": 0.1, "--poster-h": hueFor(space.name) } as React.CSSProperties}
-            >
-              {space.iconUrl ? (
-                <AppImage
-                  src={space.iconUrl}
-                  alt=""
-                  width={80}
-                  height={80}
-                  className="size-full object-cover"
-                />
-              ) : (
-                <span className="text-xl font-semibold sm:text-2xl">
-                  {space.name.trim().charAt(0).toUpperCase()}
-                </span>
-              )}
-            </div>
+            <SpaceIcon
+              name={space.name}
+              iconUrl={space.iconUrl}
+              className="sm:size-14 sm:text-xl"
+            />
             <div className="min-w-0">
               <h1 className="break-words text-[1.5rem] font-semibold leading-tight tracking-[-0.022em]">
                 {space.name}

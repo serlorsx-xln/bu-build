@@ -11,8 +11,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     description: t("manifestDescription"),
     start_url: "/feed",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#1a1a23",
+    background_color: "#fbfaf9",
+    theme_color: "#fbfaf9",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

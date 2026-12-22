@@ -10,7 +10,7 @@ import { UserAvatar } from "@/components/user-avatar";
 import { TimeAgo } from "@/components/time-ago";
 import { InterestIconButton } from "@/features/collaboration/components/interest-icon-button";
 import { ProjectCover } from "./project-cover";
-import { boardStampsFor } from "../board-signals";
+import { isHot } from "../is-hot";
 import type { OwnerProjectCard, ProjectCard as ProjectCardType } from "../types";
 import { cn } from "@/lib/utils";
 
@@ -69,7 +69,6 @@ export function ProjectCard({
   const t = useTranslations("project");
   const tOwner = useTranslations("myProjects");
   const tStatus = useTranslations("admin.project.status");
-  const tCat = useTranslations("categories");
   const tStamps = useTranslations("project.stamps");
 
   if (variant === "owner") {
@@ -137,13 +136,7 @@ export function ProjectCard({
   const author = feedProject.author.profile;
   const openRoles = feedProject.roles.filter((r) => !r.filled);
   const canToggleInterest = !!viewerUserId && viewerUserId !== feedProject.authorId;
-  const trending = boardStampsFor(feedProject, 1).includes("trending");
   const href = `/projects/${feedProject.slug}`;
-  const categoryLabel = feedProject.category
-    ? tCat.has(feedProject.category.slug)
-      ? tCat(feedProject.category.slug)
-      : feedProject.category.name
-    : null;
 
   const authorLink = author && !hideAuthor ? (
     <Link
@@ -209,9 +202,12 @@ export function ProjectCard({
                 </span>
               </>
             )}
-            {trending && (
+            {isHot(feedProject) && (
               <>
-                <Dot />
+                {/* On phones the label often wraps; no dangling separator. */}
+                <span className="hidden sm:inline">
+                  <Dot />
+                </span>
                 <span className="font-medium text-brand-ink">{tStamps("trending")}</span>
               </>
             )}
@@ -245,7 +241,6 @@ export function ProjectCard({
         title={feedProject.title}
         coverImageUrl={feedProject.coverImageUrl}
         categorySlug={feedProject.category?.slug}
-        categoryLabel={categoryLabel}
         layout="banner"
         tabIndex={-1}
         className="aspect-[2/1]"
