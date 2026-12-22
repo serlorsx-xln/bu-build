@@ -6,14 +6,6 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const isProd = process.env.NODE_ENV === "production";
 
-const appHost = process.env.NEXT_PUBLIC_APP_URL
-  ? new URL(process.env.NEXT_PUBLIC_APP_URL).hostname
-  : undefined;
-
-const r2Host = process.env.R2_PUBLIC_URL
-  ? new URL(process.env.R2_PUBLIC_URL).hostname
-  : undefined;
-
 const securityHeaders = [
   ...Object.entries(SECURITY_HEADERS).map(([key, value]) => ({ key, value })),
   { key: "Content-Security-Policy", value: cspHeader(isProd) },
@@ -23,18 +15,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // Only the Docker image needs the standalone server; `next start` rejects it.
+  output: process.env.BUILD_STANDALONE === "true" ? "standalone" : undefined,
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
-  },
-  images: {
-    remotePatterns: [
-      ...(appHost ? [{ protocol: "https" as const, hostname: appHost }] : []),
-      ...(r2Host ? [{ protocol: "https" as const, hostname: r2Host }] : []),
-      { protocol: "http", hostname: "localhost" },
-    ],
   },
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],

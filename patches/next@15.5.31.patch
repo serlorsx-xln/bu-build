@@ -1,0 +1,66 @@
+diff --git a/dist/compiled/react-dom/cjs/react-dom-client.development.js b/dist/compiled/react-dom/cjs/react-dom-client.development.js
+index 4376913076151ad78dcc4059ad4152fad25478da..ba8d455e5cc145e5e24211879ea58838650a812d 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-client.development.js
++++ b/dist/compiled/react-dom/cjs/react-dom-client.development.js
+@@ -4616,6 +4616,20 @@
+             hydrationParentFiber = hydrationParentFiber.return;
+         }
+     }
++    // Backport of react/react#35494: restore the hydration cursor before a
++    // suspended host component is replayed.
++    function popHydrationStateOnInterruptedWork(fiber) {
++      if (fiber !== hydrationParentFiber) return;
++      if (!isHydrating) {
++        popToNextHostParent(fiber);
++        isHydrating = !0;
++        return;
++      }
++      popToNextHostParent(fiber);
++      5 === fiber.tag &&
++        null != fiber.stateNode &&
++        (nextHydratableInstance = fiber.stateNode);
++    }
+     function popHydrationState(fiber) {
+       if (fiber !== hydrationParentFiber) return !1;
+       if (!isHydrating)
+@@ -15776,6 +15790,7 @@
+           break;
+         case 5:
+           resetHooksOnUnwind(unitOfWork);
++          popHydrationStateOnInterruptedWork(unitOfWork);
+         default:
+           unwindInterruptedWork(current, unitOfWork),
+             (unitOfWork = workInProgress =
+diff --git a/dist/compiled/react-dom/cjs/react-dom-client.production.js b/dist/compiled/react-dom/cjs/react-dom-client.production.js
+index 755076a5cf15273f024c18fdc6a8805f1e36860b..38144b1d16c75b2fd0912235c360129a17f76a15 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-client.production.js
++++ b/dist/compiled/react-dom/cjs/react-dom-client.production.js
+@@ -2836,6 +2836,20 @@ function popToNextHostParent(fiber) {
+         hydrationParentFiber = hydrationParentFiber.return;
+     }
+ }
++// Backport of react/react#35494: restore the hydration cursor before a
++// suspended host component is replayed.
++function popHydrationStateOnInterruptedWork(fiber) {
++  if (fiber !== hydrationParentFiber) return;
++  if (!isHydrating) {
++    popToNextHostParent(fiber);
++    isHydrating = !0;
++    return;
++  }
++  popToNextHostParent(fiber);
++  5 === fiber.tag &&
++    null != fiber.stateNode &&
++    (nextHydratableInstance = fiber.stateNode);
++}
+ function popHydrationState(fiber) {
+   if (fiber !== hydrationParentFiber) return !1;
+   if (!isHydrating) return popToNextHostParent(fiber), (isHydrating = !0), !1;
+@@ -11210,6 +11224,7 @@ function replaySuspendedUnitOfWork(unitOfWork) {
+       break;
+     case 5:
+       resetHooksOnUnwind(next);
++      popHydrationStateOnInterruptedWork(next);
+     default:
+       unwindInterruptedWork(current, next),
+         (next = workInProgress =

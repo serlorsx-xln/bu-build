@@ -9,6 +9,7 @@ WORKDIR /app
 FROM base AS deps
 COPY package.json pnpm-lock.yaml ./
 COPY prisma ./prisma
+COPY patches ./patches
 # Coolify may pass NODE_ENV=production as a build-arg; keep install able to
 # pull prisma / build tooling from devDependencies.
 ENV NODE_ENV=development
@@ -26,6 +27,7 @@ ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
 ENV PUBLIC_SITE_URL=$PUBLIC_SITE_URL
 ENV NEXT_PUBLIC_APP_NAME=$NEXT_PUBLIC_APP_NAME
 ENV NODE_ENV=production
+ENV BUILD_STANDALONE=true
 RUN pnpm build
 
 # Lean runtime: Next standalone + global prisma CLI for boot migrations
