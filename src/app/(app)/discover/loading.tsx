@@ -5,6 +5,7 @@ export default function DiscoverLoading() {
     <BrowseLoading
       titleWidth="w-40"
       showCategories
+      showRail
       variant="grid"
       rows={4}
     />

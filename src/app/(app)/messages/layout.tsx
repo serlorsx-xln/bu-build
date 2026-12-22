@@ -28,7 +28,7 @@ export default async function MessagesLayout({
       Mobile: fixed between topbar and bottom nav.
       Desktop: exact height below topbar; -mt/-mb bleed into main padding.
     */
-    <div className="flex flex-col overflow-hidden max-lg:fixed max-lg:inset-x-0 max-lg:top-[var(--app-topbar-height)] max-lg:bottom-[var(--mobile-nav-height)] max-lg:z-20 max-lg:h-[var(--messages-panel-height)] max-lg:max-h-[var(--messages-panel-height)] lg:-mx-8 lg:-mt-6 lg:-mb-10 lg:h-[calc(100dvh-var(--app-topbar-height))] lg:max-h-[calc(100dvh-var(--app-topbar-height))] lg:shrink-0">
+    <div className="flex flex-col overflow-hidden max-lg:fixed max-lg:inset-x-0 max-lg:top-[var(--app-topbar-height)] max-lg:bottom-[var(--mobile-nav-height)] max-lg:z-20 max-lg:h-[var(--messages-panel-height)] max-lg:max-h-[var(--messages-panel-height)] lg:-mx-10 lg:-mt-8 lg:-mb-16 lg:h-[calc(100dvh-var(--app-topbar-height))] lg:max-h-[calc(100dvh-var(--app-topbar-height))] lg:shrink-0">
       <Suspense>
         <MessagesShell conversations={listItems} title={t("title")}>
           {children}

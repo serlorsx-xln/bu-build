@@ -35,8 +35,8 @@ export default async function AdminUsersPage({
     s === "ACTIVE" ? "success" : s === "SUSPENDED" ? "warning" : "destructive";
 
   return (
-    <div className="space-y-4">
-      <form className="max-w-sm" action="/admin/users">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <form className="w-full max-w-sm" action="/admin/users">
         <Input
           name="q"
           defaultValue={q ?? ""}
@@ -47,8 +47,8 @@ export default async function AdminUsersPage({
       {users.length === 0 ? (
         <EmptyState icon={SearchX} title={tAdmin("emptyResults")} />
       ) : (
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
-        <Table>
+      <div className="min-w-0 md:overflow-hidden md:rounded-2xl md:border md:border-border md:bg-card">
+        <Table stackOnMobile>
           <TableHeader>
             <TableRow>
               <TableHead>{t("name")}</TableHead>
@@ -60,8 +60,8 @@ export default async function AdminUsersPage({
           <TableBody>
             {users.map((u) => (
               <TableRow key={u.id}>
-                <TableCell>
-                  <div className="flex items-center gap-3">
+                <TableCell label={t("name")}>
+                  <div className="flex min-w-0 items-center gap-3">
                     <UserAvatar
                       name={u.profile?.name ?? u.email}
                       src={u.profile?.avatarUrl}
@@ -81,7 +81,7 @@ export default async function AdminUsersPage({
                         </Link>
                       ) : (
                         <span className="text-sm font-medium text-muted-foreground">
-                          —
+                          -
                         </span>
                       )}
                       <p className="truncate text-xs text-muted-foreground">
@@ -90,12 +90,12 @@ export default async function AdminUsersPage({
                     </div>
                   </div>
                 </TableCell>
-                <TableCell>
+                <TableCell label={t("role")}>
                   <Badge variant="outline" className="text-caption">
                     {adminRoleLabel(t, u.role)}
                   </Badge>
                 </TableCell>
-                <TableCell>
+                <TableCell label={t("status")}>
                   <Badge variant={statusVariant(u.status)}>
                     {adminStatusLabel(t, u.status)}
                   </Badge>

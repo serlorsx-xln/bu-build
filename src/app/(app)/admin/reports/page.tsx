@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { pageRequireRole } from "@/lib/auth/guards";
 import { getTranslations } from "next-intl/server";
 import { ShieldCheck } from "lucide-react";
 import { getReports, resolveReportTarget } from "@/features/moderation/queries";
@@ -12,6 +13,7 @@ import { TimeAgo } from "@/components/time-ago";
 import { UserDisplayName } from "@/components/user-display-name";
 
 export default async function AdminReportsPage() {
+  await pageRequireRole("MODERATOR");
   const reports = await getReports();
   const enriched = await Promise.all(
     reports.map(async (r) => ({
@@ -37,9 +39,9 @@ export default async function AdminReportsPage() {
   );
 
   return (
-    <div className="space-y-8">
-      <section>
-        <h2 className="mb-3 text-sm text-muted-foreground">
+    <div className="flex min-h-0 flex-1 flex-col gap-8">
+      <section className="flex min-h-0 flex-1 flex-col">
+        <h2 className="mb-3 shrink-0 text-sm text-muted-foreground">
           {t("open")} ({open.length})
         </h2>
         {open.length === 0 ? (
@@ -50,7 +52,7 @@ export default async function AdminReportsPage() {
               <Card key={r.id} className="p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="destructive">{reasonLabel(r.reason)}</Badge>
                       <Badge variant="outline">
                         {t(`targetTypes.${r.targetType}` as "targetTypes.PROJECT")}
@@ -86,7 +88,7 @@ export default async function AdminReportsPage() {
                           username={r.reporter.profile.username}
                         />
                       ) : (
-                        "—"
+                        "-"
                       )}
                     </p>
                     {r.targetType === "MESSAGE" && (

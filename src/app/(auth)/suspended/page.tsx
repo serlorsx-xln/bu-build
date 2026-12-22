@@ -10,7 +10,7 @@ export default async function SuspendedPage() {
   const errors = await getTranslations("errors");
   return (
     <div className="text-center">
-      <div className="mx-auto mb-5 flex size-12 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+      <div className="mx-auto mb-5 flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
         <ShieldAlert className="size-6" />
       </div>
       <h1 className="text-title">{t("suspendedTitle")}</h1>

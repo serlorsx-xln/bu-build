@@ -3,12 +3,21 @@ import { cn } from "@/lib/utils";
 
 const Table = React.forwardRef<
   HTMLTableElement,
-  React.HTMLAttributes<HTMLTableElement>
->(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-x-auto">
+  React.HTMLAttributes<HTMLTableElement> & { stackOnMobile?: boolean }
+>(({ className, stackOnMobile, ...props }, ref) => (
+  <div
+    className={cn(
+      "relative w-full min-w-0",
+      stackOnMobile ? "md:overflow-x-auto" : "overflow-x-auto",
+    )}
+  >
     <table
       ref={ref}
-      className={cn("w-full caption-bottom text-sm", className)}
+      className={cn(
+        "w-full caption-bottom text-sm",
+        stackOnMobile && "stack-table",
+        className,
+      )}
       {...props}
     />
   </div>
@@ -57,7 +66,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-10 px-3 text-left align-middle text-xs font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
+      "h-9 px-3 text-left align-middle text-xs font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
       className,
     )}
     {...props}
@@ -67,11 +76,12 @@ TableHead.displayName = "TableHead";
 
 const TableCell = React.forwardRef<
   HTMLTableCellElement,
-  React.TdHTMLAttributes<HTMLTableCellElement>
->(({ className, ...props }, ref) => (
+  React.TdHTMLAttributes<HTMLTableCellElement> & { label?: string }
+>(({ className, label, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("px-3 py-3 align-middle", className)}
+    data-label={label}
+    className={cn("px-3 py-3 align-middle max-md:[.stack-table_&]:p-0", className)}
     {...props}
   />
 ));

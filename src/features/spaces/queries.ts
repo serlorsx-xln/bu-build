@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { publicUserSelect } from "@/lib/public-user";
 
 export async function getSpaces(userId?: string) {
   return db.space.findMany({
@@ -24,7 +25,7 @@ export async function getSpaceBySlug(slug: string, userId?: string) {
     include: {
       _count: { select: { memberships: true, projects: true } },
       memberships: {
-        include: { user: { include: { profile: true } } },
+        include: { user: { select: publicUserSelect } },
         orderBy: { createdAt: "asc" },
         take: 12,
       },

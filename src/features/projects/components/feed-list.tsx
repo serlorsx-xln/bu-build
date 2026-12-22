@@ -65,7 +65,16 @@ export function FeedList({
       initialData: { pages: [initial], pageParams: [undefined] },
     });
 
-  const items = data?.pages.flatMap((p) => p.items) ?? [];
+  const items = React.useMemo(() => {
+    const seen = new Set<string>();
+    const unique: FeedProjectItem[] = [];
+    for (const item of data?.pages.flatMap((p) => p.items) ?? []) {
+      if (seen.has(item.id)) continue;
+      seen.add(item.id);
+      unique.push(item);
+    }
+    return unique;
+  }, [data]);
   const filtered = hasActiveFilters(query);
   const isRefetching =
     isFetching && !isFetchingNextPage && queryString !== initialQueryRef.current;
@@ -133,7 +142,7 @@ export function FeedList({
   ));
 
   return (
-    <div className="relative">
+    <div className="relative" data-testid="feed-list">
       {isRefetching && (
         <div className="absolute inset-x-0 top-0 z-10 flex justify-center py-3">
           <Loader2 className="size-5 animate-spin text-muted-foreground" />
@@ -146,7 +155,7 @@ export function FeedList({
             variants={staggerContainer}
             initial="hidden"
             animate="show"
-            className="divide-y divide-border/60"
+            className="flex flex-col"
           >
             {items.map((p) => (
               <motion.div key={p.id} variants={fadeUp}>
@@ -160,14 +169,14 @@ export function FeedList({
             ))}
           </motion.div>
         ) : (
-          <div className="divide-y divide-border/60">{listContent}</div>
+          <div className="flex flex-col">{listContent}</div>
         )
       ) : animateList ? (
         <motion.div
           variants={staggerContainer}
           initial="hidden"
           animate="show"
-          className="grid gap-4 sm:grid-cols-2"
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           {items.map((p) => (
             <motion.div key={p.id} variants={fadeUp}>
@@ -181,7 +190,7 @@ export function FeedList({
           ))}
         </motion.div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">{listContent}</div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{listContent}</div>
       )}
 
       <div ref={sentinel} className="h-10" />
@@ -191,7 +200,7 @@ export function FeedList({
         </div>
       )}
       {!hasNextPage && items.length > 6 && (
-        <p className="py-8 text-center text-sm text-muted-foreground">
+        <p className="mt-6 border-t border-border pb-2 pt-5 text-[0.8125rem] text-muted-foreground">
           {t("endOfFeed")}
         </p>
       )}

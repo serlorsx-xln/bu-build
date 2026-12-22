@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
+import { AppImage } from "@/components/app-image";
 import type { Metadata } from "next";
 import { formatUserLabel } from "@/lib/user-label";
 import { getTranslations } from "next-intl/server";
-import { FolderOpen, Users } from "lucide-react";
+import { FolderOpen } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import {
   getSpaceBySlug,
@@ -13,8 +13,11 @@ import {
 import { getFeed } from "@/features/projects/queries";
 import { FeedList } from "@/features/projects/components/feed-list";
 import { JoinButton } from "@/features/spaces/components/join-button";
+import { InviteMemberForm } from "@/features/spaces/components/invite-member-form";
+import { ReportDialog } from "@/features/moderation/components/report-dialog";
 import { UserAvatar } from "@/components/user-avatar";
 import { PageBanner } from "@/components/page-banner";
+import { hueFor } from "@/components/user-avatar";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 
@@ -52,15 +55,18 @@ export default async function SpacePage({
   const common = await getTranslations("common");
 
   return (
-    <div className="mx-auto max-w-4xl isolate">
-      <PageBanner src={space.bannerUrl} />
+    <div className="mx-auto flex w-full max-w-[72rem] flex-1 flex-col">
+      <PageBanner src={space.bannerUrl} hue={hueFor(space.name)} heightClass="h-28 sm:h-40" />
 
-      <div className="relative z-10 px-1 sm:px-4">
-        <div className="-mt-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex items-end gap-4">
-            <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border-4 border-background bg-background shadow-soft">
+      <div className="flex min-h-0 flex-1 flex-col pt-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <div
+              className="cover-poster flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl sm:size-14"
+              style={{ "--poster-c": 0.1, "--poster-h": hueFor(space.name) } as React.CSSProperties}
+            >
               {space.iconUrl ? (
-                <Image
+                <AppImage
                   src={space.iconUrl}
                   alt=""
                   width={80}
@@ -68,11 +74,13 @@ export default async function SpacePage({
                   className="size-full object-cover"
                 />
               ) : (
-                <Users className="size-7 text-muted-foreground" />
+                <span className="text-xl font-semibold sm:text-2xl">
+                  {space.name.trim().charAt(0).toUpperCase()}
+                </span>
               )}
             </div>
-            <div className="pb-1">
-              <h1 className="text-2xl font-bold tracking-tight">
+            <div className="min-w-0">
+              <h1 className="break-words text-[1.5rem] font-semibold leading-tight tracking-[-0.022em]">
                 {space.name}
               </h1>
               <p className="text-sm text-muted-foreground">
@@ -80,23 +88,30 @@ export default async function SpacePage({
               </p>
             </div>
           </div>
-          {user ? (
-            <JoinButton
-              spaceId={space.id}
-              initialJoined={!!membership}
-              isOwner={membership?.role === "OWNER"}
-            />
-          ) : (
-            <Button asChild>
-              <Link href="/">{t("join")}</Link>
-            </Button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {user ? (
+              <JoinButton
+                spaceId={space.id}
+                initialJoined={!!membership}
+                isOwner={membership?.role === "OWNER"}
+              />
+            ) : (
+              <Button asChild>
+                <Link href="/">{t("join")}</Link>
+              </Button>
+            )}
+            {user && <ReportDialog targetType="SPACE" targetId={space.id} />}
+          </div>
         </div>
 
         {space.description && (
           <p className="mt-4 max-w-2xl text-sm text-muted-foreground">
             {space.description}
           </p>
+        )}
+
+        {membership?.role === "OWNER" && space.isPrivate && (
+          <InviteMemberForm spaceId={space.id} />
         )}
 
         {/* Members */}
@@ -131,14 +146,14 @@ export default async function SpacePage({
           </div>
         )}
 
-        <div className="mt-8">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm text-muted-foreground">
+        <div className="mt-8 flex min-h-0 flex-1 flex-col">
+          <div className="mb-4 flex shrink-0 items-center justify-between">
+            <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em]">
               {t("projectsSection")}
             </h2>
             {membership && (
               <Button asChild size="sm" variant="outline">
-                <Link href="/new">{common("post")}</Link>
+                <Link href={`/new?space=${space.id}`}>{common("post")}</Link>
               </Button>
             )}
           </div>

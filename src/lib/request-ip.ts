@@ -1,11 +1,9 @@
 import "server-only";
 import { headers } from "next/headers";
+import { clientIpFrom } from "./client-ip";
 
+/** Client IP for rate limiting. See client-ip.ts for the trust rules. */
 export async function requestIp(): Promise<string> {
   const h = await headers();
-  return (
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    h.get("x-real-ip") ??
-    "local"
-  );
+  return clientIpFrom((name) => h.get(name));
 }

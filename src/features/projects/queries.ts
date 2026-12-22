@@ -1,11 +1,14 @@
 import "server-only";
+import { cache } from "react";
 import { db } from "@/lib/db";
 import { searchProjectIds } from "@/features/search/queries";
 import { projectCardInclude, ownerProjectInclude } from "./types";
 import { attachViewerInterest } from "./viewer-interest";
 import { canViewSpaceFeed } from "@/lib/spaces/access";
+import { visiblePublishedWhere } from "@/lib/projects/access";
 import { rateLimit } from "@/lib/ratelimit";
 import type { Prisma } from "@prisma/client";
+import { publicUserSelect } from "@/lib/public-user";
 
 const PAGE_SIZE = 12;
 
@@ -29,14 +32,20 @@ export async function getFeed(params: FeedParams) {
 
   let ftsIds: string[] | null = null;
   if (params.q?.trim()) {
-    ftsIds = await searchProjectIds(params.q.trim(), 100);
+    ftsIds = await searchProjectIds(params.q.trim(), 100, params.viewerId);
     if (ftsIds.length === 0) {
       return { items: [], nextCursor: null };
     }
   }
 
-  const where: Prisma.ProjectWhereInput = {
-    status: "PUBLISHED",
+  const isPlainBoard =
+    !params.q && !params.category && !params.tag && !params.spaceId;
+  const pinned = isPlainBoard
+    ? await getPinnedProjects(3, params.viewerId)
+    : [];
+  const pinnedIds = pinned.map((p) => p.id);
+
+  const extras: Prisma.ProjectWhereInput = {
     ...(ftsIds ? { id: { in: ftsIds } } : {}),
     ...(params.category
       ? { category: { slug: params.category } }
@@ -54,14 +63,22 @@ export async function getFeed(params: FeedParams) {
           ],
         }
       : {}),
+    ...(pinnedIds.length ? { id: { notIn: pinnedIds } } : {}),
   };
 
-  // "Trending": recent + engagement. Approximate with interests+requests count
-  // over recently-active projects. Newest: createdAt desc.
+  const where: Prisma.ProjectWhereInput = {
+    AND: [visiblePublishedWhere(params.viewerId), extras],
+  };
+
+  // id is the cursor + tiebreaker so pages do not overlap when createdAt ties.
   const orderBy: Prisma.ProjectOrderByWithRelationInput[] =
     params.sort === "newest" || params.sort === "needs-help"
-      ? [{ createdAt: "desc" }]
-      : [{ interests: { _count: "desc" } }, { createdAt: "desc" }];
+      ? [{ createdAt: "desc" }, { id: "desc" }]
+      : [
+          { interests: { _count: "desc" } },
+          { createdAt: "desc" },
+          { id: "desc" },
+        ];
 
   const rows = await db.project.findMany({
     where,
@@ -73,22 +90,10 @@ export async function getFeed(params: FeedParams) {
 
   const hasMore = rows.length > PAGE_SIZE;
   let page = hasMore ? rows.slice(0, PAGE_SIZE) : rows;
+  const nextCursor = hasMore ? page[page.length - 1]?.id : null;
 
-  if (
-    !params.cursor &&
-    !params.q &&
-    !params.category &&
-    !params.tag &&
-    !params.spaceId
-  ) {
-    const pinned = await getPinnedProjects(3);
-    if (pinned.length > 0) {
-      const pinnedIds = new Set(pinned.map((p) => p.id));
-      page = [...pinned, ...page.filter((p) => !pinnedIds.has(p.id))].slice(
-        0,
-        PAGE_SIZE,
-      );
-    }
+  if (!params.cursor && pinned.length > 0) {
+    page = [...pinned, ...page];
   }
 
   if (ftsIds) {
@@ -101,11 +106,11 @@ export async function getFeed(params: FeedParams) {
 
   return {
     items: feedItems,
-    nextCursor: hasMore ? page[page.length - 1]?.id : null,
+    nextCursor,
   };
 }
 
-export async function getProjectBySlug(slug: string) {
+export const getProjectBySlug = cache(async (slug: string) => {
   return db.project.findUnique({
     where: { slug },
     include: {
@@ -114,22 +119,27 @@ export async function getProjectBySlug(slug: string) {
       roles: true,
       media: { orderBy: { sort: "asc" } },
       space: true,
-      author: { include: { profile: true } },
+      author: { select: publicUserSelect },
       _count: { select: { interests: true, comments: true, requests: true } },
     },
   });
-}
+});
 
 export async function getRelatedProjects(
   projectId: string,
   categoryId: string | null,
   take = 3,
+  viewerId?: string,
 ) {
   return db.project.findMany({
     where: {
-      id: { not: projectId },
-      status: "PUBLISHED",
-      ...(categoryId ? { categoryId } : {}),
+      AND: [
+        visiblePublishedWhere(viewerId),
+        {
+          id: { not: projectId },
+          ...(categoryId ? { categoryId } : {}),
+        },
+      ],
     },
     orderBy: { createdAt: "desc" },
     take,
@@ -137,25 +147,16 @@ export async function getRelatedProjects(
   });
 }
 
-export async function getTrendingProjects(take = 5) {
+export async function getTrendingProjects(take = 5, viewerId?: string) {
   const since = new Date(Date.now() - 1000 * 60 * 60 * 24 * 14);
   return db.project.findMany({
-    where: { status: "PUBLISHED", createdAt: { gte: since } },
+    where: {
+      AND: [visiblePublishedWhere(viewerId), { createdAt: { gte: since } }],
+    },
     orderBy: [{ interests: { _count: "desc" } }, { viewCount: "desc" }],
     take,
     include: projectCardInclude,
   });
-}
-
-export async function getCategoryCounts() {
-  const rows = await db.project.groupBy({
-    by: ["categoryId"],
-    where: { status: "PUBLISHED" },
-    _count: { _all: true },
-  });
-  const map = new Map<string, number>();
-  for (const r of rows) if (r.categoryId) map.set(r.categoryId, r._count._all);
-  return map;
 }
 
 export async function incrementProjectView(
@@ -225,12 +226,11 @@ export async function getAuthorProjects(userId: string) {
   });
 }
 
-async function getPinnedProjects(take = 3) {
+async function getPinnedProjects(take = 3, viewerId?: string) {
   const now = new Date();
   return db.project.findMany({
     where: {
-      status: "PUBLISHED",
-      pinnedUntil: { gt: now },
+      AND: [visiblePublishedWhere(viewerId), { pinnedUntil: { gt: now } }],
     },
     orderBy: [{ featuredSort: "asc" }, { createdAt: "desc" }],
     take,
@@ -238,12 +238,14 @@ async function getPinnedProjects(take = 3) {
   });
 }
 
-export async function getFeaturedProjects(take = 6) {
+export async function getFeaturedProjects(take = 6, viewerId?: string) {
   const since = new Date(Date.now() - 1000 * 60 * 60 * 24 * 14);
   return db.project.findMany({
     where: {
-      status: "PUBLISHED",
-      featuredAt: { gte: since },
+      AND: [
+        visiblePublishedWhere(viewerId),
+        { featuredAt: { gte: since } },
+      ],
     },
     orderBy: [{ featuredSort: "asc" }, { featuredAt: "desc" }],
     take,

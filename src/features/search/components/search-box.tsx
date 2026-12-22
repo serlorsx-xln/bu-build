@@ -26,7 +26,9 @@ export function SearchBox() {
       </label>
       <Input
         id="search-q"
-        autoFocus
+        // Focus an empty search; with results showing, a focused field would
+        // pop the mobile keyboard over them.
+        autoFocus={!params.get("q")}
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder={t("placeholder")}

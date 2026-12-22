@@ -60,12 +60,21 @@ export const storage: StorageAdapter =
   env.storageDriver === "r2" ? new R2Adapter() : new DiskAdapter();
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
+const VIDEO_TYPES = ["video/mp4", "video/webm"];
 export const ALLOWED_UPLOAD_TYPES = [...IMAGE_TYPES, ...VIDEO_TYPES];
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // 25MB
 
-export function uploadKey(folder: string, filename: string): string {
-  const ext = filename.includes(".") ? filename.split(".").pop() : "bin";
+const EXT_BY_MIME: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+};
+
+export function uploadKey(folder: string, contentType: string): string {
+  const ext = EXT_BY_MIME[contentType] ?? "bin";
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   return `${folder}/${id}.${ext}`;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useThemeTransition } from "@/hooks/use-theme-transition";
 import { Command } from "cmdk";
@@ -65,7 +65,7 @@ export function CommandPalette() {
 
   return (
     <Dialog open={commandOpen} onOpenChange={setCommandOpen}>
-      <DialogContent className="overflow-hidden p-0 max-w-xl top-[18%] translate-y-0 gap-0">
+      <DialogContent className="top-3 max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-xl translate-y-0 gap-0 overflow-hidden p-0 sm:top-[12vh]">
         <DialogTitle className="sr-only">{t("placeholder")}</DialogTitle>
         <Command className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground">
           <div className="flex items-center gap-2 border-b border-border px-4">
@@ -76,20 +76,27 @@ export function CommandPalette() {
               onValueChange={setQuery}
               placeholder={t("placeholder")}
               className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && query.trim()) {
-                  go(`/search?q=${encodeURIComponent(query.trim())}`);
-                }
-              }}
             />
             <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 text-caption text-muted-foreground sm:inline">
               ESC
             </kbd>
           </div>
-          <Command.List className="max-h-[60vh] overflow-y-auto p-1.5">
+          <Command.List className="max-h-[min(24rem,calc(100dvh-8rem))] overflow-y-auto p-1.5 sm:max-h-[min(28rem,calc(100dvh-10rem))]">
             <Command.Empty className="py-8 text-center text-sm text-muted-foreground">
               {t("empty")}
             </Command.Empty>
+
+            {query.trim() && (
+              <Command.Group>
+                <Item
+                  onSelect={() =>
+                    go(`/search?q=${encodeURIComponent(query.trim())}`)
+                  }
+                  icon={Search}
+                  label={t("searchFor", { query: query.trim() })}
+                />
+              </Command.Group>
+            )}
 
             <Command.Group heading={t("navigation")}>
               <Item onSelect={() => go("/feed")} icon={Home} label={nav("feed")} />
@@ -148,7 +155,7 @@ function Item({
   return (
     <Command.Item
       onSelect={onSelect}
-      className="flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground"
+      className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground"
     >
       {Icon && <Icon className="size-4 text-muted-foreground" />}
       <span>{label}</span>
@@ -164,16 +171,19 @@ function Item({
 export function CommandTrigger() {
   const { setCommandOpen } = useUIStore();
   const t = useTranslations("common");
+  const pathname = usePathname();
+  // The search page has its own box; don't show two.
+  if (pathname === "/search") return null;
   return (
     <button
       type="button"
       aria-label={t("searchPlaceholder")}
       onClick={() => setCommandOpen(true)}
-      className="group flex h-9 w-full max-w-sm items-center gap-2 rounded-md border border-border bg-background px-3 text-sm text-muted-foreground transition-colors hover:bg-accent/60"
+      className="group flex size-9 items-center justify-center gap-2 rounded-lg text-[0.8125rem] text-muted-foreground transition-[background-color,border-color] hover:bg-accent hover:text-foreground sm:h-9 sm:w-full sm:max-w-[22rem] sm:justify-start sm:border sm:border-border sm:bg-card sm:px-3 sm:shadow-soft sm:hover:border-border-strong sm:hover:bg-card"
     >
-      <Search className="size-4" />
-      <span className="hidden sm:inline">{t("search")}</span>
-      <kbd className="ml-auto hidden items-center gap-0.5 rounded border border-border bg-muted px-1.5 py-0.5 text-caption sm:flex">
+      <Search className="size-4 shrink-0" />
+      <span className="hidden truncate sm:inline">{t("searchPlaceholder")}</span>
+      <kbd className="ml-auto hidden items-center gap-0.5 rounded border border-border bg-muted px-1.5 font-sans text-[0.6875rem] font-medium leading-5 text-muted-foreground sm:flex">
         ⌘K
       </kbd>
     </button>

@@ -4,6 +4,8 @@ import { pageRequireUser } from "@/lib/auth/guards";
 import { getNotifications } from "@/features/notifications/queries";
 import { NotificationList } from "@/features/notifications/components/notification-list";
 import type { NotificationI18nData } from "@/features/notifications/notification-i18n-keys";
+import { PageFrame } from "@/components/page-frame";
+import { PageHeader } from "@/components/page-header";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");
@@ -16,8 +18,8 @@ export default async function NotificationsPage() {
   const t = await getTranslations("notifications");
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="mb-6 text-title">{t("title")}</h1>
+    <PageFrame width="medium">
+      <PageHeader title={t("title")} />
       <NotificationList
         notifications={notifications.map((n) => ({
           id: n.id,
@@ -31,6 +33,6 @@ export default async function NotificationsPage() {
           actor: n.actor ? { profile: n.actor.profile } : null,
         }))}
       />
-    </div>
+    </PageFrame>
   );
 }

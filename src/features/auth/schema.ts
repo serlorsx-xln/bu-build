@@ -3,14 +3,14 @@ import { env } from "@/lib/env";
 import type { ValidationMsg } from "@/i18n/server-messages";
 
 function emailSchema(v: ValidationMsg) {
-  const domain = env.allowedEmailDomain;
+  const domains = env.allowedEmailDomains;
   return z
     .string()
     .trim()
     .toLowerCase()
     .email(v("emailInvalid"))
-    .refine((val) => val.endsWith(`@${domain}`), {
-      message: v("emailDomain", { domain }),
+    .refine((val) => domains.some((d) => val.endsWith(`@${d}`)), {
+      message: v("emailDomain", { domain: env.campusEmailHint }),
     });
 }
 

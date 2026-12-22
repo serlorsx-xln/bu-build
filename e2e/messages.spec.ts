@@ -70,7 +70,7 @@ test.describe("Messages layout", () => {
     const header = chatHeader(pane);
     await expect(header).toBeVisible();
 
-    const list = page.locator("aside .overflow-y-auto");
+    const list = page.locator("main aside .overflow-y-auto");
     await list.evaluate((el) => {
       el.scrollTop = el.scrollHeight;
     });
@@ -84,7 +84,7 @@ test.describe("Messages layout", () => {
       el.scrollTop = 0;
     });
     await expect(
-      page.locator("aside").getByRole("link").filter({ hasText: /Nicha/i }).first(),
+      page.locator("main aside").getByRole("link").filter({ hasText: /Nicha/i }).first(),
     ).toBeVisible();
   });
 

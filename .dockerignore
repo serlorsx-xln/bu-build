@@ -12,3 +12,4 @@ coverage
 .DS_Store
 tsconfig.tsbuildinfo
 e2e
+**/._*

@@ -1,4 +1,4 @@
-const CACHE = "bubuild-shell-v1";
+const CACHE = "bubuild-shell-v4";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/icon.png", "/apple-icon.png"];
 
@@ -26,12 +26,21 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Static assets: cache-first
+  // Only cache content-hashed Next assets: chunks/[name]-[hash].js,
+  // css/[hash].css. Unhashed dev files (webpack.js, main-app.js) keep the
+  // same URL and must not be cached.
+  const hashedNextAsset =
+    url.pathname.startsWith("/_next/static/") &&
+    /[/.-][a-f0-9]{8,}\.(js|css)$/i.test(url.pathname);
+
+  const precachedPng =
+    url.pathname === "/icon.png" || url.pathname === "/apple-icon.png";
+
   if (
-    url.pathname.startsWith("/_next/static/") ||
+    hashedNextAsset ||
     url.pathname.startsWith("/fonts/") ||
     url.pathname.endsWith(".woff2") ||
-    url.pathname.endsWith(".png")
+    precachedPng
   ) {
     event.respondWith(
       caches.match(request).then((cached) => cached ?? fetch(request).then((res) => {

@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { requestIp } from "@/lib/request-ip";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { db } from "@/lib/db";
@@ -21,15 +21,6 @@ import {
 import { cookies } from "next/headers";
 import { requestOtpSchema, verifyOtpSchema } from "./schema";
 
-async function clientIp(): Promise<string> {
-  const h = await headers();
-  return (
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    h.get("x-real-ip") ??
-    "local"
-  );
-}
-
 export async function requestOtpAction(
   input: unknown,
 ): Promise<ActionResult<{ devCode?: string }>> {
@@ -38,7 +29,7 @@ export async function requestOtpAction(
     const t = await getTranslations("auth.errors");
     const { email } = requestOtpSchema(v).parse(input);
 
-    const ip = await clientIp();
+    const ip = await requestIp();
     if (!env.e2eTestMode) {
       const byIp = await rateLimit(`otp:ip:${ip}`, 8, 60 * 15);
       const byEmail = await rateLimit(`otp:email:${email}`, 4, 60 * 15);
@@ -55,10 +46,7 @@ export async function requestOtpAction(
     });
 
     return {
-      devCode:
-        env.devLogOtp || env.e2eTestMode || env.demoFixedOtp
-          ? code
-          : undefined,
+      devCode: env.devLogOtp || env.e2eTestMode ? code : undefined,
     };
   });
 }
@@ -71,7 +59,7 @@ export async function verifyOtpAction(
     const t = await getTranslations("auth.errors");
     const { email, code } = verifyOtpSchema(v).parse(input);
 
-    const ip = await clientIp();
+    const ip = await requestIp();
     if (!env.e2eTestMode) {
       const rl = await rateLimit(`otpverify:ip:${ip}`, 15, 60 * 15);
       if (!rl.success) throw new Error(t("otpVerifyRateLimit"));

@@ -135,7 +135,7 @@ See [`.env.example`](.env.example). Key ones:
 - `AUTH_SECRET` — used to hash OTP codes (`openssl rand -hex 32`).
 - `RESEND_API_KEY` + `EMAIL_FROM` — production email. Leave blank in dev (`DEV_LOG_OTP=true`).
 - `STORAGE_DRIVER` — `disk` or `r2`, plus the `R2_*` values for production.
-- `SEED_ADMIN_EMAIL` — which email becomes the seeded admin.
+- `SEED_ADMIN_EMAIL`: the email that gets the ADMIN role. Optional; when unset no one is promoted.
 
 ---
 

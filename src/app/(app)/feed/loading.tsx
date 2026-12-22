@@ -4,6 +4,7 @@ export default function FeedLoading() {
   return (
     <BrowseLoading
       titleWidth="w-56"
+      showPoster
       showRail
       variant="list"
     />

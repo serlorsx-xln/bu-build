@@ -5,8 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { MessageSquare } from "lucide-react";
 import { UserAvatar } from "@/components/user-avatar";
-import { UserDisplayName } from "@/components/user-display-name";
-import { Badge } from "@/components/ui/badge";
+import { CountPill } from "@/components/app-shell/sidebar-nav";
 import { EmptyState } from "@/components/empty-state";
 import { TimeAgo } from "@/components/time-ago";
 import { cn, truncate } from "@/lib/utils";
@@ -33,6 +32,7 @@ export function ConversationList({
           icon={MessageSquare}
           title={t("empty")}
           description={t("emptyBody")}
+          fill={false}
         />
       </div>
     );
@@ -40,37 +40,35 @@ export function ConversationList({
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-      <div className="divide-y divide-border/60">
+      <div className="flex flex-col gap-0.5 p-2">
         {conversations.map((c) => {
           const href = `/messages/${c.id}`;
-          const active =
-            pathname === href || pathname.startsWith(`${href}/`);
+          const active = pathname === href || pathname.startsWith(`${href}/`);
+          // The open thread is marked read on load; don't show a stale badge.
+          const unread = active ? 0 : c.unread;
           return (
             <Link
               key={c.id}
               href={href}
               className={cn(
-                "flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/40",
-                active && "bg-accent/50",
+                "flex items-center gap-3 rounded-lg px-2.5 py-2.5 transition-colors hover:bg-accent/70",
+                active && "bg-foreground/[0.06] hover:bg-foreground/[0.06]",
               )}
             >
               <UserAvatar
                 name={c.other?.name ?? "?"}
                 src={c.other?.avatarUrl}
-                className="size-11"
+                className="size-10"
               />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="truncate font-medium">
-                    {c.other ? (
-                      <UserDisplayName
-                        name={c.other.name}
-                        username={c.other.username}
-                        className="truncate"
-                      />
-                    ) : (
-                      "—"
+                  <p
+                    className={cn(
+                      "truncate text-sm",
+                      unread > 0 ? "font-semibold" : "font-medium",
                     )}
+                  >
+                    {c.other?.name ?? "-"}
                   </p>
                   {c.lastMessage && (
                     <TimeAgo
@@ -79,15 +77,18 @@ export function ConversationList({
                     />
                   )}
                 </div>
-                <p className="truncate text-sm text-muted-foreground">
+                <p
+                  className={cn(
+                    "truncate text-[0.8125rem]",
+                    unread > 0 ? "text-foreground" : "text-muted-foreground",
+                  )}
+                >
                   {c.lastMessage
                     ? truncate(c.lastMessage.body, 60)
                     : t("sayHi")}
                 </p>
               </div>
-              {c.unread > 0 && (
-                <Badge variant="default">{c.unread}</Badge>
-              )}
+              {unread > 0 && <CountPill count={unread} />}
             </Link>
           );
         })}

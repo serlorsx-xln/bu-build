@@ -10,10 +10,69 @@ const baseUser = {
   profile: { name: "A", username: "a", avatarUrl: null },
 };
 
+const modUser = {
+  ...baseUser,
+  id: "mod",
+  role: "MODERATOR" as const,
+};
+
 describe("canViewProject", () => {
-  it("allows published projects for everyone", () => {
+  it("allows public published projects for everyone", () => {
     expect(
       canViewProject({ status: "PUBLISHED", authorId: "other" }, null),
+    ).toBe(true);
+  });
+
+  it("blocks published posts in a private space from guests", () => {
+    expect(
+      canViewProject(
+        {
+          status: "PUBLISHED",
+          authorId: "other",
+          space: { isPrivate: true },
+        },
+        null,
+      ),
+    ).toBe(false);
+  });
+
+  it("allows private-space published posts for members", () => {
+    expect(
+      canViewProject(
+        {
+          status: "PUBLISHED",
+          authorId: "other",
+          space: { isPrivate: true },
+        },
+        baseUser,
+        { isSpaceMember: true },
+      ),
+    ).toBe(true);
+  });
+
+  it("allows private-space published posts for the author", () => {
+    expect(
+      canViewProject(
+        {
+          status: "PUBLISHED",
+          authorId: "u1",
+          space: { isPrivate: true },
+        },
+        baseUser,
+      ),
+    ).toBe(true);
+  });
+
+  it("allows private-space published posts for moderators", () => {
+    expect(
+      canViewProject(
+        {
+          status: "PUBLISHED",
+          authorId: "other",
+          space: { isPrivate: true },
+        },
+        modUser,
+      ),
     ).toBe(true);
   });
 

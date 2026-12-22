@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { UniversityLogo } from "@/components/brand-mark";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { env } from "@/lib/env";
+import { UniversityLogo } from "@/components/brand-mark";
 
 export async function AuthColumnShell({
   children,
@@ -14,20 +14,24 @@ export async function AuthColumnShell({
   const t = await getTranslations();
 
   return (
-    <div className="relative flex min-h-dvh flex-col p-6 sm:p-12">
-      <div className="absolute right-6 top-6 flex items-center gap-1 sm:right-12 sm:top-12">
+    <div className="flex flex-1 flex-col px-6 pb-6 sm:px-10">
+      <div className="flex h-12 items-center justify-end gap-1 lg:h-16">
         <LanguageSwitcher label={t("common.language")} />
         <ThemeToggle />
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center pt-10">
-        <div className="w-full max-w-sm">
-          <Link href="/" className="mb-8 inline-block">
-            <UniversityLogo size="xl" priority />
-          </Link>
+      <div className="flex flex-1 flex-col pb-8 pt-2 lg:justify-center lg:py-6">
+        <div className="mx-auto w-full max-w-[22.5rem]">
           {children}
           {footer}
         </div>
+      </div>
+
+      <div className="mx-auto flex w-full max-w-[22.5rem] items-center justify-between gap-4 border-t border-border pt-5 lg:border-0 lg:pt-0">
+        <UniversityLogo size="sm" className="!h-9" />
+        <p className="text-right text-xs text-muted-foreground">
+          © {new Date().getFullYear()} {env.appName}
+        </p>
       </div>
     </div>
   );

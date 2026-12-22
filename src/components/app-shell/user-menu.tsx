@@ -43,7 +43,7 @@ export function UserMenu({
           name={name}
           src={avatarUrl}
           label={formatUserLabel(name, username)}
-          className="size-9"
+          className="size-8"
         />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
@@ -80,7 +80,7 @@ export function UserMenu({
           <DropdownMenuItem asChild>
             <button
               type="submit"
-              className="flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-destructive focus:text-destructive [&_svg]:text-destructive"
+              className="w-full text-destructive focus:text-destructive [&_svg]:!text-destructive"
             >
               <LogOut /> {common("signOut")}
             </button>

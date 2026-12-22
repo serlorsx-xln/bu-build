@@ -36,6 +36,7 @@ export default async function ConversationPage({
             }
           : null
       }
+      otherUserId={convo.otherUserId}
       initialMessages={convo.messages.map((m) => ({
         id: m.id,
         body: m.body,

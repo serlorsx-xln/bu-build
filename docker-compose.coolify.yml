@@ -39,21 +39,19 @@ services:
       DIRECT_DATABASE_URL: ${DIRECT_DATABASE_URL}
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
       NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-BU Build}
-      ALLOWED_EMAIL_DOMAIN: ${ALLOWED_EMAIL_DOMAIN:-bumail.net}
+      ALLOWED_EMAIL_DOMAIN: ${ALLOWED_EMAIL_DOMAIN:-bu.ac.th,bumail.net}
       AUTH_SECRET: ${AUTH_SECRET}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       EMAIL_FROM: ${EMAIL_FROM:-BU Build <noreply@slynxstudio.net>}
       DEV_LOG_OTP: ${DEV_LOG_OTP:-false}
-      DEMO_FIXED_OTP: ${DEMO_FIXED_OTP:-}
       STORAGE_DRIVER: ${STORAGE_DRIVER:-disk}
       R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
       R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
       R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
       R2_BUCKET: ${R2_BUCKET:-}
       R2_PUBLIC_URL: ${R2_PUBLIC_URL:-}
-      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@bumail.net}
-      # TEMPORARY: one-off demo seed on boot. Revert to ${SEED_DEMO:-false} right after.
-      SEED_DEMO: "true"
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_DEMO: ${SEED_DEMO:-false}
     volumes:
       - bubuild_uploads:/app/public/uploads
     expose:

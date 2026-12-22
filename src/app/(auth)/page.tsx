@@ -12,7 +12,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function EntryPage() {
   return (
     <React.Suspense>
-      <AuthForm domain={env.allowedEmailDomain} variant="minimal" />
+      <AuthForm
+        domain={env.allowedEmailDomain}
+        domainHint={env.campusEmailHint}
+      />
     </React.Suspense>
   );
 }

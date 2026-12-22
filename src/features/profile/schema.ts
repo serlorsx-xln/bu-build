@@ -27,6 +27,7 @@ export function profileSchema(v: ValidationMsg) {
     major: z.string().trim().max(80).optional().or(z.literal("")),
     year: z.coerce.number().int().min(1).max(8).optional().nullable(),
     openToCollab: z.boolean().default(true),
+    lookingFor: z.string().trim().max(160).optional().or(z.literal("")),
     emailOnCollab: z.boolean().default(true),
     emailOnInterest: z.boolean().default(true),
     emailDigest: z.boolean().default(false),
@@ -51,5 +52,6 @@ export function onboardingSchema(v: ValidationMsg) {
     avatarUrl: true,
     skills: true,
     interests: true,
+    lookingFor: true,
   });
 }

@@ -82,11 +82,37 @@ export async function getUsersForAdmin(query?: string) {
 }
 
 export async function getModerationLogs() {
-  return db.moderationLog.findMany({
+  const logs = await db.moderationLog.findMany({
     orderBy: { createdAt: "desc" },
     take: 100,
     include: { moderator: { include: { profile: true } } },
   });
+
+  // Resolve project/user/space targets to names in three batched lookups.
+  const ids = (type: string) => [
+    ...new Set(logs.filter((l) => l.targetType === type).map((l) => l.targetId)),
+  ];
+  const [projects, users, spaces] = await Promise.all([
+    db.project.findMany({
+      where: { id: { in: ids("PROJECT") } },
+      select: { id: true, title: true, slug: true },
+    }),
+    db.profile.findMany({
+      where: { userId: { in: ids("USER") } },
+      select: { userId: true, name: true, username: true },
+    }),
+    db.space.findMany({
+      where: { id: { in: ids("SPACE") } },
+      select: { id: true, name: true, slug: true },
+    }),
+  ]);
+  const targets = new Map<string, { label: string; href: string }>([
+    ...projects.map((p) => [p.id, { label: p.title, href: `/projects/${p.slug}` }] as const),
+    ...users.map((u) => [u.userId, { label: u.name, href: `/u/${u.username}` }] as const),
+    ...spaces.map((s) => [s.id, { label: s.name, href: `/spaces/${s.slug}` }] as const),
+  ]);
+
+  return logs.map((l) => ({ ...l, target: targets.get(l.targetId) ?? null }));
 }
 
 // Resolve a report's target into a human-readable label + link.

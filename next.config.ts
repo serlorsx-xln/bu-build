@@ -30,9 +30,6 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   images: {
-    dangerouslyAllowSVG: true,
-    contentDispositionType: "attachment",
-    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: [
       ...(appHost ? [{ protocol: "https" as const, hostname: appHost }] : []),
       ...(r2Host ? [{ protocol: "https" as const, hostname: r2Host }] : []),

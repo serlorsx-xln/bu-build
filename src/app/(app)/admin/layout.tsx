@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { pageRequireRole } from "@/lib/auth/guards";
 import { AdminNav } from "@/features/admin/components/admin-nav";
+import { PageHeader } from "@/components/page-header";
 
 export default async function AdminLayout({
   children,
@@ -27,10 +28,12 @@ export default async function AdminLayout({
   ];
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <h1 className="mb-4 text-title">{t("title")}</h1>
-      <AdminNav tabs={tabs} />
-      {children}
+    <div className="mx-auto flex w-full max-w-[72rem] flex-1 flex-col">
+      <PageHeader title={t("title")} className="mb-4 sm:mb-5" />
+      <div className="mb-6 shrink-0">
+        <AdminNav tabs={tabs} />
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
     </div>
   );
 }

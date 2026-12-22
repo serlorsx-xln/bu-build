@@ -19,13 +19,23 @@ export function RequestActions({ requestId }: { requestId: string }) {
     start(async () => {
       const res = await respondToRequestAction(requestId, decision);
       if (!handleResult(res)) return;
-      toast.success(decision === "ACCEPTED" ? t("accepted") : t("declined"));
+      const conversationId = res.ok ? res.data?.conversationId : null;
+      if (decision === "ACCEPTED" && conversationId) {
+        toast.success(t("acceptedHandoff"), {
+          action: {
+            label: t("openChat"),
+            onClick: () => router.push(`/messages/${conversationId}`),
+          },
+        });
+      } else {
+        toast.success(decision === "ACCEPTED" ? t("accepted") : t("declined"));
+      }
       router.refresh();
     });
   }
 
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap gap-2">
       <Button size="sm" onClick={() => respond("ACCEPTED")} disabled={pending}>
         {pending ? (
           <Loader2 className="size-4 animate-spin" />

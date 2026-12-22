@@ -16,6 +16,12 @@ import { WithdrawRequestButton } from "@/features/collaboration/components/withd
 import { TimeAgo } from "@/components/time-ago";
 import { UserDisplayName } from "@/components/user-display-name";
 import { formatUserLabel } from "@/lib/user-label";
+import { PageFrame } from "@/components/page-frame";
+import { PageHeader } from "@/components/page-header";
+import { RoleLabel } from "@/components/role-label";
+import { ProjectCover } from "@/features/projects/components/project-cover";
+import { Button } from "@/components/ui/button";
+import { CountPill } from "@/components/app-shell/sidebar-nav";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");
@@ -30,6 +36,7 @@ export default async function RequestsPage() {
   ]);
   const pending = incoming.filter((r) => r.status === "PENDING").length;
   const t = await getTranslations("collab");
+  const tNav = await getTranslations("nav");
 
   const labels: Record<string, string> = {
     INTERESTED: t("types.INTERESTED"),
@@ -46,136 +53,169 @@ export default async function RequestsPage() {
           ? t("withdrawn")
           : t("pending");
 
-  return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="mb-6 text-title">{t("requestsTitle")}</h1>
+  const statusVariant = (s: string) =>
+    s === "ACCEPTED" ? "success" : s === "DECLINED" ? "secondary" : "outline";
 
-      <Tabs defaultValue="incoming">
-        <TabsList className="w-full max-w-full justify-start overflow-x-auto">
+  return (
+    <PageFrame width="medium">
+      <PageHeader title={t("requestsTitle")} />
+
+      <Tabs defaultValue="incoming" className="flex min-h-0 flex-1 flex-col">
+        <TabsList className="shrink-0 overflow-x-auto">
           <TabsTrigger value="incoming" className="gap-2">
-            <Inbox className="size-4" /> {t("incoming")}
-            {pending > 0 && <Badge variant="default">{pending}</Badge>}
+            {t("incoming")}
+            {pending > 0 && <CountPill count={pending} />}
           </TabsTrigger>
           <TabsTrigger value="outgoing" className="gap-2">
-            <Send className="size-4" /> {t("outgoing")}
+            {t("outgoing")}
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="incoming">
+        <TabsContent value="incoming" className="mt-5 flex min-h-0 flex-1 flex-col">
           {incoming.length === 0 ? (
-            <EmptyState icon={Inbox} title={t("noIncoming")} />
+            <EmptyState
+              icon={Inbox}
+              title={t("noIncoming")}
+              description={t("noIncomingBody")}
+              action={
+                <Button asChild variant="outline" size="sm">
+                  <Link href="/my-projects">{tNav("myProjects")}</Link>
+                </Button>
+              }
+            />
           ) : (
-            <div className="divide-y divide-border/60">
+            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
               {incoming.map((r) => {
                 const profile = r.from.profile;
                 const userHref = profile ? `/u/${profile.username}` : null;
                 return (
-                <div
-                  key={r.id}
-                  className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center"
-                >
-                  <div className="flex min-w-0 flex-1 items-start gap-3">
-                    {userHref && profile ? (
-                      <Link href={userHref} className="shrink-0">
-                        <UserAvatar
-                          name={profile.name}
-                          src={profile.avatarUrl}
-                          label={formatUserLabel(profile.name, profile.username)}
-                          className="size-10"
-                        />
-                      </Link>
-                    ) : (
-                      <UserAvatar
-                        name="?"
-                        className="size-10"
-                      />
-                    )}
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium">
-                        {profile && userHref ? (
-                          <Link href={userHref} className="hover:text-primary">
-                            <UserDisplayName
-                              name={profile.name}
-                              username={profile.username}
-                            />
-                          </Link>
-                        ) : (
-                          "—"
-                        )}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {labels[r.type]} ·{" "}
-                        <Link
-                          href={`/projects/${r.project.slug}`}
-                          className="hover:underline"
-                        >
-                          {r.project.title}
+                  <li key={r.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start">
+                    <div className="flex min-w-0 flex-1 items-start gap-3">
+                      {userHref && profile ? (
+                        <Link href={userHref} className="shrink-0">
+                          <UserAvatar
+                            name={profile.name}
+                            src={profile.avatarUrl}
+                            label={formatUserLabel(profile.name, profile.username)}
+                            className="size-10"
+                          />
                         </Link>
-                      </p>
+                      ) : (
+                        <UserAvatar name="?" className="size-10" />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+                          {profile && userHref ? (
+                            <Link href={userHref} className="font-medium hover:underline">
+                              <UserDisplayName name={profile.name} username={profile.username} />
+                            </Link>
+                          ) : (
+                            <span className="font-medium">-</span>
+                          )}
+                          <TimeAgo date={r.createdAt} className="text-xs text-muted-foreground" />
+                        </p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {labels[r.type]}
+                          {r.roleWanted ? (
+                            <>
+                              {" · "}
+                              <span className="font-medium text-brand-ink">
+                                <RoleLabel role={r.roleWanted} />
+                              </span>
+                            </>
+                          ) : null}
+                          {" · "}
+                          <Link href={`/projects/${r.project.slug}`} className="text-foreground hover:underline">
+                            {r.project.title}
+                          </Link>
+                        </p>
+                        {r.message && (
+                          <p className="mt-2 rounded-lg bg-muted/60 px-3 py-2 text-sm leading-relaxed text-foreground/85">
+                            {r.message}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  <div className="sm:ml-auto">
-                    {r.status === "PENDING" ? (
-                      <RequestActions requestId={r.id} />
-                    ) : (
-                      <Badge
-                        variant={
-                          r.status === "ACCEPTED" ? "success" : "secondary"
-                        }
-                      >
-                        {statusLabel(r.status)}
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              );
+                    <div className="pl-[3.25rem] sm:pl-0">
+                      {r.status === "PENDING" ? (
+                        <RequestActions requestId={r.id} />
+                      ) : (
+                        <Badge variant={statusVariant(r.status)}>{statusLabel(r.status)}</Badge>
+                      )}
+                    </div>
+                  </li>
+                );
               })}
-            </div>
+            </ul>
           )}
         </TabsContent>
 
-        <TabsContent value="outgoing">
+        <TabsContent value="outgoing" className="mt-5 flex min-h-0 flex-1 flex-col">
           {outgoing.length === 0 ? (
-            <EmptyState icon={Send} title={t("noOutgoing")} />
+            <EmptyState
+              icon={Send}
+              title={t("noOutgoing")}
+              description={t("noOutgoingBody")}
+              action={
+                <Button asChild variant="outline" size="sm">
+                  <Link href="/discover">{t("browseProjects")}</Link>
+                </Button>
+              }
+            />
           ) : (
-            <div className="divide-y divide-border/60">
+            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
               {outgoing.map((r) => (
-                <div
-                  key={r.id}
-                  className="flex items-center gap-3 py-4"
-                >
-                  <Link
-                    href={`/projects/${r.project.slug}`}
-                    className="min-w-0 flex-1 transition-colors hover:text-primary"
-                  >
-                    <p className="truncate text-sm font-medium">
+                <li key={r.id} className="relative flex items-center gap-3.5 p-4">
+                  <ProjectCover
+                    slug={r.project.slug}
+                    title={r.project.title}
+                    coverImageUrl={r.project.coverImageUrl}
+                    categorySlug={r.project.category?.slug}
+                    layout="thumb"
+                    linked={false}
+                    className="size-12 sm:size-12"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      href={`/projects/${r.project.slug}`}
+                      className="line-clamp-2 text-sm font-semibold tracking-[-0.01em] after:absolute after:inset-0 hover:underline sm:line-clamp-1"
+                    >
                       {r.project.title}
+                    </Link>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+                      {labels[r.type]}
+                      {r.roleWanted ? (
+                        <>
+                          {" · "}
+                          <RoleLabel role={r.roleWanted} />
+                        </>
+                      ) : null}
+                      {r.project.author.profile ? (
+                        <span className="max-sm:hidden">
+                          {" · "}
+                          {r.project.author.profile.name}
+                        </span>
+                      ) : null}
+                      {" · "}
+                      <TimeAgo date={r.createdAt} />
                     </p>
-                    <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                      {labels[r.type]} · <TimeAgo date={r.createdAt} />
-                    </p>
-                  </Link>
-                  {r.status === "PENDING" ? (
-                    <WithdrawRequestButton requestId={r.id} />
-                  ) : (
+                  </div>
+                  <div className="relative z-10 flex shrink-0 items-center gap-2">
+                    {/* On phones "Withdraw" already implies pending; save the width. */}
                     <Badge
-                      variant={
-                        r.status === "ACCEPTED"
-                          ? "success"
-                          : r.status === "DECLINED"
-                            ? "secondary"
-                            : "outline"
-                      }
+                      variant={statusVariant(r.status)}
+                      className={r.status === "PENDING" ? "max-sm:hidden" : undefined}
                     >
                       {statusLabel(r.status)}
                     </Badge>
-                  )}
-                </div>
+                    {r.status === "PENDING" && <WithdrawRequestButton requestId={r.id} />}
+                  </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </TabsContent>
       </Tabs>
-    </div>
+    </PageFrame>
   );
 }

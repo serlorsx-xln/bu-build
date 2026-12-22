@@ -16,7 +16,7 @@ export function UserDisplayName({
       {name}
       <span className={cn("font-normal text-muted-foreground", handleClassName)}>
         {" "}
-        (@{username})
+        @{username}
       </span>
     </span>
   );

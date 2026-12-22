@@ -28,11 +28,6 @@ function assertProductionEnv(): void {
     );
   }
 
-  const demoOtp = (process.env.DEMO_FIXED_OTP ?? "").trim();
-  if (demoOtp && !/^\d{6}$/.test(demoOtp)) {
-    throw new Error("DEMO_FIXED_OTP must be exactly 6 digits when set.");
-  }
-
   if (!process.env.DATABASE_URL) {
     throw new Error("DATABASE_URL is required in production.");
   }
@@ -40,20 +35,25 @@ function assertProductionEnv(): void {
 
 assertProductionEnv();
 
-/** Temporary demo login bypass - remove DEMO_FIXED_OTP after the demo. */
-const demoFixedOtp = (() => {
-  const raw = (process.env.DEMO_FIXED_OTP ?? "").trim();
-  return /^\d{6}$/.test(raw) ? raw : null;
-})();
+function parseEmailDomains(raw: string | undefined): string[] {
+  const list = (raw ?? "bu.ac.th,bumail.net")
+    .split(",")
+    .map((d) => d.trim().toLowerCase().replace(/^@/, ""))
+    .filter(Boolean);
+  return [...new Set(list.length > 0 ? list : ["bu.ac.th", "bumail.net"])];
+}
+
+const allowedEmailDomains = parseEmailDomains(process.env.ALLOWED_EMAIL_DOMAIN);
 
 export const env = {
   appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
   appName: process.env.NEXT_PUBLIC_APP_NAME ?? "BU Build",
-  allowedEmailDomain: process.env.ALLOWED_EMAIL_DOMAIN ?? "bumail.net",
+  allowedEmailDomains,
+  allowedEmailDomain: allowedEmailDomains[0],
+  campusEmailHint: allowedEmailDomains.map((d) => `@${d}`).join(", "),
   authSecret: process.env.AUTH_SECRET ?? INSECURE_DEFAULT,
   resendApiKey: process.env.RESEND_API_KEY ?? "",
   emailFrom: process.env.EMAIL_FROM ?? "BU Build <login@bubuild.local>",
-  demoFixedOtp,
   devLogOtp: isProd
     ? false
     : (process.env.DEV_LOG_OTP ?? "true").toLowerCase() === "true" ||
@@ -74,5 +74,4 @@ export const env = {
     bucket: process.env.R2_BUCKET ?? "",
     publicUrl: process.env.R2_PUBLIC_URL ?? "",
   },
-  seedAdminEmail: process.env.SEED_ADMIN_EMAIL ?? "admin@bumail.net",
 } as const;

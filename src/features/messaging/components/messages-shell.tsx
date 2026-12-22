@@ -3,7 +3,6 @@
 import * as React from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   ConversationList,
@@ -35,14 +34,14 @@ export function MessagesShell({
         {/* Conversation list — own scrollport */}
         <aside
           className={cn(
-            "flex min-h-0 flex-col overflow-hidden border-border lg:border-r",
+            "flex min-h-0 flex-col overflow-hidden border-border bg-surface-sunken/40 lg:border-r",
             isDetail ? "hidden lg:flex" : "flex",
           )}
         >
-          <div className="shrink-0 border-b border-border px-4 py-3">
-            <h1 className="text-lg font-bold tracking-tight">{title}</h1>
+          <div className="flex min-h-14 shrink-0 flex-col justify-center border-b border-border px-4 py-2">
+            <h1 className="text-[0.9375rem] font-semibold tracking-tight">{title}</h1>
             {error === "conversationFailed" && (
-              <p className="mt-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+              <p className="mt-2 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
                 {tErr("conversationFailed")}
               </p>
             )}
@@ -68,9 +67,8 @@ export function SelectConversationPlaceholder() {
   const t = useTranslations("messages");
 
   return (
-    <div className="flex h-full min-h-0 flex-col items-center justify-center gap-3 p-8 text-center text-muted-foreground">
-      <MessageSquare className="size-10 opacity-40" />
-      <p className="text-sm">{t("selectConversation")}</p>
+    <div className="flex h-full min-h-0 flex-col items-center justify-center p-8 text-center">
+      <p className="max-w-xs text-sm text-muted-foreground">{t("selectConversation")}</p>
     </div>
   );
 }

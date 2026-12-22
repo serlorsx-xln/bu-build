@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { Plus } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
-import { FeaturedRail } from "@/features/discovery/components/featured-rail";
-import { getFeed, getTrendingProjects, getFeaturedProjects } from "@/features/projects/queries";
-import { attachViewerInterest } from "@/features/projects/viewer-interest";
+import { Button } from "@/components/ui/button";
+import { getFeed, getTrendingProjects } from "@/features/projects/queries";
 import { FeedFilters } from "@/features/projects/components/feed-filters";
 import { FeedList } from "@/features/projects/components/feed-list";
 import { BrowseShell } from "@/features/projects/components/browse-shell";
@@ -27,29 +28,29 @@ export default async function FeedPage({
     q: sp.q,
   };
 
-  const [user, trending, featured, t] = await Promise.all([
-    getCurrentUser(),
-    getTrendingProjects(5),
-    !query.category && !query.q ? getFeaturedProjects(4) : Promise.resolve([]),
+  const user = await getCurrentUser();
+  const [trending, t, nav] = await Promise.all([
+    getTrendingProjects(8, user?.id),
     getTranslations("feed"),
+    getTranslations("nav"),
   ]);
   const initial = await getFeed({ ...query, viewerId: user?.id });
-  const featuredWithInterest = await attachViewerInterest(featured, user?.id);
 
   return (
     <BrowseShell
-      title={t("title")}
-      subtitle={user ? t("subtitleSignedIn") : t("subtitleGuest")}
-      filters={<FeedFilters />}
-      aside={<DiscoveryRail trending={trending} userId={user?.id} />}
-      beforeFilters={
-        featuredWithInterest.length > 0 ? (
-          <FeaturedRail
-            projects={featuredWithInterest}
-            viewerUserId={user?.id}
-          />
+      title={t("greeting")}
+      subtitle={user ? undefined : t("subtitleGuest")}
+      actions={
+        user ? (
+          <Button asChild variant="outline" className="hidden sm:inline-flex lg:hidden">
+            <Link href="/new">
+              <Plus /> {nav("newProject")}
+            </Link>
+          </Button>
         ) : undefined
       }
+      filters={<FeedFilters />}
+      aside={<DiscoveryRail trending={trending} userId={user?.id} />}
     >
       <FeedList
         query={query}

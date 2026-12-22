@@ -25,6 +25,7 @@ export default defineConfig({
     },
   ],
   globalSetup: "./e2e/global-setup.ts",
+  globalTeardown: "./e2e/global-teardown.ts",
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
     : {

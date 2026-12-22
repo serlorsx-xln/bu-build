@@ -3,6 +3,10 @@ import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { CATEGORIES } from "@/lib/constants";
 
+// Built from live data per request. The image build has no database, so a
+// build-time sitemap would never list any post.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = env.appUrl;
 
@@ -28,12 +32,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const [projects, spaces] = await Promise.all([
       db.project.findMany({
-        where: { status: "PUBLISHED" },
+        where: {
+          status: "PUBLISHED",
+          OR: [{ spaceId: null }, { space: { isPrivate: false } }],
+        },
         select: { slug: true, updatedAt: true },
         take: 1000,
         orderBy: { createdAt: "desc" },
       }),
-      db.space.findMany({ select: { slug: true, updatedAt: true }, take: 500 }),
+      db.space.findMany({
+        where: { isPrivate: false },
+        select: { slug: true, updatedAt: true },
+        take: 500,
+      }),
     ]);
     projectRoutes = projects.map((p) => ({
       url: `${base}/projects/${p.slug}`,
@@ -48,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     }));
   } catch {
-    // DB unavailable at build — static routes still emitted.
+    // DB unavailable: static routes are still emitted.
   }
 
   return [...staticRoutes, ...categoryRoutes, ...projectRoutes, ...spaceRoutes];

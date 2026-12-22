@@ -22,12 +22,23 @@ test.describe("Admin", () => {
     const row = page.getByRole("row").filter({ hasText: /StudyBuddy|Published/i }).first();
     await expect(row).toBeVisible();
 
-    await row.getByRole("button").last().click();
-    await page.getByRole("menuitem", { name: /Feature on feed/i }).click();
+    // Earlier runs (or the other project) may have left this row featured
+    // or pinned; reset it first so the test is order independent.
+    async function ensureOff(onLabel: RegExp, offLabel: RegExp) {
+      await row.getByRole("button").last().click();
+      const off = page.getByRole("menuitem", { name: offLabel });
+      if (await off.isVisible()) {
+        await off.click();
+        await row.getByRole("button").last().click();
+        await expect(page.getByRole("menuitem", { name: onLabel })).toBeVisible({ timeout: 10_000 });
+      }
+      await page.getByRole("menuitem", { name: onLabel }).click();
+    }
+
+    await ensureOff(/Feature on feed/i, /Remove from featured/i);
     await expect(row).toContainText(/featured/i, { timeout: 10_000 });
 
-    await row.getByRole("button").last().click();
-    await page.getByRole("menuitem", { name: /Pin to top/i }).click();
+    await ensureOff(/Pin to top/i, /Unpin/i);
     await expect(row).toContainText(/pinned/i, { timeout: 10_000 });
   });
 });

@@ -7,7 +7,7 @@ export default function NewProjectLoading() {
       showSubtitle
       maxWidth="max-w-2xl"
       rows={5}
-      rowVariant="card"
+      rowVariant="form"
     />
   );
 }

@@ -4,6 +4,7 @@ import { projectCardInclude } from "@/features/projects/types";
 import type { ProjectCard } from "@/features/projects/types";
 import { attachViewerInterest } from "@/features/projects/viewer-interest";
 import type { WithViewerInterest } from "@/features/projects/viewer-interest";
+import { visiblePublishedWhere } from "@/lib/projects/access";
 
 export interface SearchResults {
   projects: WithViewerInterest<ProjectCard>[];
@@ -19,34 +20,79 @@ export interface SearchResults {
   spaces: { slug: string; name: string; description: string | null }[];
 }
 
-export async function searchProjectIds(q: string, limit = 20): Promise<string[]> {
+async function substringProjectIds(
+  q: string,
+  limit: number,
+  viewerId?: string | null,
+): Promise<string[]> {
+  const rows = await db.project.findMany({
+    where: {
+      AND: [
+        visiblePublishedWhere(viewerId),
+        {
+          OR: [
+            { title: { contains: q, mode: "insensitive" } },
+            { summary: { contains: q, mode: "insensitive" } },
+            { body: { contains: q, mode: "insensitive" } },
+            { tags: { some: { tag: { name: { contains: q, mode: "insensitive" } } } } },
+          ],
+        },
+      ],
+    },
+    select: { id: true },
+    take: limit,
+    orderBy: { createdAt: "desc" },
+  });
+  return rows.map((r) => r.id);
+}
+
+export async function searchProjectIds(
+  q: string,
+  limit = 20,
+  viewerId?: string | null,
+): Promise<string[]> {
+  const viewer = viewerId ?? null;
+  let ranked: string[] = [];
   // Prefer Postgres full-text ranking on the generated searchVector column.
   try {
     const rows = await db.$queryRaw<{ id: string }[]>`
-      SELECT id FROM "Project"
-      WHERE status = 'PUBLISHED'
-        AND "searchVector" @@ websearch_to_tsquery('simple', ${q})
-      ORDER BY ts_rank("searchVector", websearch_to_tsquery('simple', ${q})) DESC
+      SELECT p.id FROM "Project" p
+      LEFT JOIN "Space" s ON s.id = p."spaceId"
+      WHERE p.status = 'PUBLISHED'
+        AND p."searchVector" @@ websearch_to_tsquery('simple', ${q})
+        AND (
+          p."spaceId" IS NULL
+          OR COALESCE(s."isPrivate", false) = false
+          OR p."authorId" = ${viewer}
+          OR (
+            ${viewer}::text IS NOT NULL
+            AND EXISTS (
+              SELECT 1 FROM "SpaceMembership" m
+              WHERE m."spaceId" = s.id AND m."userId" = ${viewer}
+            )
+          )
+        )
+      ORDER BY ts_rank(p."searchVector", websearch_to_tsquery('simple', ${q})) DESC
       LIMIT ${limit}
     `;
-    return rows.map((r) => r.id);
+    ranked = rows.map((r) => r.id);
   } catch {
-    // Fallback (e.g. setup.sql not applied): trigram/ILIKE on title+summary.
-    const rows = await db.project.findMany({
-      where: {
-        status: "PUBLISHED",
-        OR: [
-          { title: { contains: q, mode: "insensitive" } },
-          { summary: { contains: q, mode: "insensitive" } },
-          { body: { contains: q, mode: "insensitive" } },
-        ],
-      },
-      select: { id: true },
-      take: 20,
-      orderBy: { createdAt: "desc" },
-    });
-    return rows.map((r) => r.id);
+    // setup.sql not applied: substring search below covers it.
   }
+  if (ranked.length >= limit) return ranked;
+
+  // Full-text search cannot segment Thai (no spaces between words) and misses
+  // partial words, so top up with a substring match.
+  const extra = await substringProjectIds(q, limit, viewerId);
+  const seen = new Set(ranked);
+  for (const id of extra) {
+    if (ranked.length >= limit) break;
+    if (!seen.has(id)) {
+      ranked.push(id);
+      seen.add(id);
+    }
+  }
+  return ranked;
 }
 
 export async function searchAll(
@@ -58,7 +104,7 @@ export async function searchAll(
     return { projects: [], people: [], tags: [], spaces: [] };
   }
 
-  const projectIds = await searchProjectIds(query);
+  const projectIds = await searchProjectIds(query, 20, viewerId);
 
   const [projectsUnordered, people, tags, spaces] = await Promise.all([
     db.project.findMany({
@@ -67,6 +113,7 @@ export async function searchAll(
     }),
     db.profile.findMany({
       where: {
+        user: { status: "ACTIVE" },
         OR: [
           { name: { contains: query, mode: "insensitive" } },
           { username: { contains: query, mode: "insensitive" } },

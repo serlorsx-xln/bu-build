@@ -1,11 +1,12 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { publicUserSelect } from "@/lib/public-user";
 
 export async function getProjectComments(projectId: string) {
   const comments = await db.comment.findMany({
     where: { projectId },
     orderBy: { createdAt: "asc" },
-    include: { author: { include: { profile: true } } },
+    include: { author: { select: publicUserSelect } },
   });
   // One visible level: direct replies under each root comment.
   const roots = comments.filter((c) => !c.parentId);
@@ -37,11 +38,23 @@ export async function getMyRequests(userId: string, projectId: string) {
   });
 }
 
+export async function getAcceptedTeam(projectId: string) {
+  return db.collaborationRequest.findMany({
+    where: {
+      projectId,
+      status: "ACCEPTED",
+      type: { in: ["JOIN", "COLLABORATE", "OFFER_HELP"] },
+    },
+    include: { from: { select: publicUserSelect } },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
 export async function getRequestsForProject(projectId: string) {
   return db.collaborationRequest.findMany({
     where: { projectId },
     orderBy: { createdAt: "desc" },
-    include: { from: { include: { profile: true } } },
+    include: { from: { select: publicUserSelect } },
   });
 }
 
@@ -59,7 +72,7 @@ export async function getIncomingRequests(userId: string) {
     where: { project: { authorId: userId } },
     orderBy: { createdAt: "desc" },
     include: {
-      from: { include: { profile: true } },
+      from: { select: publicUserSelect },
       project: { select: { id: true, title: true, slug: true } },
     },
   });
@@ -75,7 +88,9 @@ export async function getOutgoingRequests(userId: string) {
           id: true,
           title: true,
           slug: true,
-          author: { include: { profile: true } },
+          coverImageUrl: true,
+          category: { select: { slug: true } },
+          author: { select: publicUserSelect },
         },
       },
     },

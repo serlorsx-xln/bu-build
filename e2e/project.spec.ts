@@ -9,7 +9,7 @@ test.describe("Projects", () => {
     await page.waitForURL(/\/feed/, { timeout: 15_000 });
 
     await page.goto("/new");
-    await expect(page.getByRole("heading", { name: /Share a project/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^New post$/i })).toBeVisible();
 
     const title = `E2E Project ${Date.now()}`;
     await page.getByLabel(/^Title$/i).fill(title);
@@ -20,16 +20,15 @@ test.describe("Projects", () => {
       "This project was created by Playwright to verify the create-project flow works end to end.",
     );
 
-    await page.getByRole("combobox").first().click();
-    await page.getByRole("option", { name: "Tech" }).click();
+    await page.getByRole("radio", { name: "Tech" }).click();
 
-    await page.getByRole("button", { name: /Share project/i }).click();
+    await page.getByRole("button", { name: /^\+?\s*Post$/i }).click();
     await page.waitForURL(/\/projects\/.*\/shared/, { timeout: 15_000 });
-    await expect(page.getByRole("heading", { name: /Project is live|live/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
     await expect(
       page.getByText(/notified \d+ people|Share the link to reach more/i),
     ).toBeVisible();
-    await page.getByRole("link", { name: /View project/i }).click();
+    await page.getByRole("link", { name: /View post/i }).click();
     await page.waitForURL(/\/projects\/[^/]+$/, { timeout: 15_000 });
   });
 
@@ -39,6 +38,8 @@ test.describe("Projects", () => {
 
     await page.goto("/my-projects");
     const editLink = page.getByRole("link", { name: /edit/i }).first();
+    // count() does not wait; give the list a moment to render first.
+    await editLink.waitFor({ timeout: 10_000 }).catch(() => {});
     if ((await editLink.count()) === 0) {
       test.skip(true, "No editable projects for this user");
     }

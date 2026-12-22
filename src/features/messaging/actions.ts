@@ -8,6 +8,7 @@ import { rateLimit } from "@/lib/ratelimit";
 import { sanitizePlain } from "@/lib/sanitize";
 import { createNotification } from "@/features/notifications/service";
 import { actionError } from "@/i18n/server-messages";
+import { findOrCreateDirectConversation } from "./service";
 
 // Find-or-create a 1:1 conversation between the current user and target.
 export async function startConversationAction(
@@ -24,28 +25,7 @@ export async function startConversationAction(
     if (!target || target.status !== "ACTIVE")
       throw new Error(await actionError("userUnavailable"));
 
-    // Existing conversation with exactly these two participants.
-    const existing = await db.conversation.findFirst({
-      where: {
-        AND: [
-          { participants: { some: { userId: me.id } } },
-          { participants: { some: { userId: targetUserId } } },
-        ],
-      },
-      include: { _count: { select: { participants: true } } },
-    });
-    if (existing && existing._count.participants === 2) {
-      return { conversationId: existing.id };
-    }
-
-    const convo = await db.conversation.create({
-      data: {
-        participants: {
-          create: [{ userId: me.id }, { userId: targetUserId }],
-        },
-      },
-    });
-    return { conversationId: convo.id };
+    return { conversationId: await findOrCreateDirectConversation(me.id, targetUserId) };
   });
 }
 

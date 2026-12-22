@@ -11,6 +11,7 @@ import {
 import { rateLimit } from "@/lib/ratelimit";
 import { sanitizePlain } from "@/lib/sanitize";
 import { actionError } from "@/i18n/server-messages";
+import { deleteSpaceAndArchiveProjects } from "@/lib/spaces/archive";
 import { reportSchema } from "./schema";
 import type {
   ModerationAction,
@@ -98,7 +99,7 @@ export async function removeContentAction(
     } else if (report.targetType === "MESSAGE") {
       await db.message.delete({ where: { id: report.targetId } });
     } else if (report.targetType === "SPACE") {
-      await db.space.delete({ where: { id: report.targetId } });
+      await deleteSpaceAndArchiveProjects(report.targetId);
     }
 
     await db.report.update({

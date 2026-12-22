@@ -7,6 +7,8 @@ import {
 import { CategoryEditRow } from "@/features/admin/components/category-edit-row";
 import { TagEditRow } from "@/features/admin/components/tag-edit-row";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/empty-state";
+import { SearchX } from "lucide-react";
 
 export default async function AdminTaxonomyPage({
   searchParams,
@@ -15,14 +17,15 @@ export default async function AdminTaxonomyPage({
 }) {
   await pageRequireRole("ADMIN");
   const { tag: tagQ } = await searchParams;
-  const [categories, tags, t] = await Promise.all([
+  const [categories, tags, t, tAdmin] = await Promise.all([
     getCategoriesForAdmin(),
     getTagsForAdmin(tagQ),
     getTranslations("admin.taxonomy"),
+    getTranslations("admin"),
   ]);
 
   return (
-    <div className="space-y-10">
+    <div className="flex min-h-0 flex-1 flex-col gap-10">
       <section>
         <h2 className="mb-3 text-sm text-muted-foreground">{t("categories")}</h2>
         <div className="divide-y divide-border/60">
@@ -48,17 +51,21 @@ export default async function AdminTaxonomyPage({
             className="max-w-xs"
           />
         </form>
-        <div className="divide-y divide-border/60">
-          {tags.map((tag) => (
-            <TagEditRow
-              key={tag.id}
-              id={tag.id}
-              slug={tag.slug}
-              initialName={tag.name}
-              projectCount={tag._count.projects}
-            />
-          ))}
-        </div>
+        {tags.length === 0 ? (
+          <EmptyState icon={SearchX} title={tAdmin("emptyResults")} fill={false} />
+        ) : (
+          <div className="divide-y divide-border/60">
+            {tags.map((tag) => (
+              <TagEditRow
+                key={tag.id}
+                id={tag.id}
+                slug={tag.slug}
+                initialName={tag.name}
+                projectCount={tag._count.projects}
+              />
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

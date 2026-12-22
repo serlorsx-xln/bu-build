@@ -6,6 +6,7 @@ import { runAction, type ActionResult } from "@/lib/action";
 import { requireModerator, requireAdmin } from "@/lib/auth/guards";
 import { sanitizePlain } from "@/lib/sanitize";
 import { actionError } from "@/i18n/server-messages";
+import { deleteSpaceAndArchiveProjects } from "@/lib/spaces/archive";
 import type { ProjectStatus, Role, ModerationAction } from "@prisma/client";
 
 async function logModeration(
@@ -167,7 +168,7 @@ export async function adminDeleteSpaceAction(
 ): Promise<ActionResult<undefined>> {
   return runAction(async () => {
     const me = await requireModerator();
-    await db.space.delete({ where: { id: spaceId } });
+    await deleteSpaceAndArchiveProjects(spaceId);
     await logModeration(me.id, "REMOVE_CONTENT", "SPACE", spaceId);
     revalidatePath("/admin/spaces");
     return undefined;

@@ -4,7 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { pageRequireVerifiedStudent } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
 import { ProfileEditor } from "@/features/profile/components/profile-editor";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { PageFrame } from "@/components/page-frame";
+import { PageHeader } from "@/components/page-header";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");
@@ -20,14 +21,8 @@ export default async function SettingsPage() {
   const t = await getTranslations("settings");
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-title">{t("title")}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
-        </div>
-        <ThemeToggle />
-      </div>
+    <PageFrame width="wide">
+      <PageHeader title={t("title")} />
 
       <ProfileEditor
         initial={{
@@ -43,12 +38,13 @@ export default async function SettingsPage() {
           major: profile.major ?? "",
           year: profile.year,
           openToCollab: profile.openToCollab,
+          lookingFor: profile.lookingFor ?? "",
           emailOnCollab: profile.emailOnCollab,
           emailOnInterest: profile.emailOnInterest,
           emailDigest: profile.emailDigest,
           links: (profile.links as Record<string, string> | null) ?? {},
         }}
       />
-    </div>
+    </PageFrame>
   );
 }

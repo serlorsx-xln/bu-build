@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Bell, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CountPill } from "./sidebar-nav";
 import { useRealtimeBadges } from "@/hooks/use-realtime-badges";
 
 export function TopbarBadgeLinks({
@@ -26,34 +27,24 @@ export function TopbarBadgeLinks({
         asChild
         variant="ghost"
         size="icon-sm"
-        className="relative hidden sm:inline-flex"
+        className="relative hidden sm:inline-flex lg:hidden"
         aria-label={nav("messages")}
       >
         <Link href="/messages">
-          <MessageSquare className="size-[18px]" />
-          {badges.unreadMessages > 0 && (
-            <span className="absolute right-1 top-1 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-caption font-medium leading-none text-primary-foreground">
-              {badges.unreadMessages > 9 ? "9+" : badges.unreadMessages}
-            </span>
-          )}
+          <MessageSquare className="!size-[18px]" />
+          <CountPill count={badges.unreadMessages} className="absolute -right-0.5 -top-0.5 ring-2 ring-background" />
         </Link>
       </Button>
       <Button
         asChild
         variant="ghost"
         size="icon-sm"
-        className="relative"
+        className="relative lg:hidden"
         aria-label={nav("notifications")}
       >
         <Link href="/notifications">
-          <Bell className="size-[18px]" />
-          {badges.unreadNotifications > 0 && (
-            <span className="absolute right-1 top-1 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-caption font-medium leading-none text-primary-foreground">
-              {badges.unreadNotifications > 9
-                ? "9+"
-                : badges.unreadNotifications}
-            </span>
-          )}
+          <Bell className="!size-[18px]" />
+          <CountPill count={badges.unreadNotifications} className="absolute -right-0.5 -top-0.5 ring-2 ring-background" />
         </Link>
       </Button>
     </>

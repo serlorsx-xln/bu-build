@@ -4,9 +4,11 @@ import { getTranslations } from "next-intl/server";
 import { pageRequireVerifiedStudent } from "@/lib/auth/guards";
 import { getAuthorProjects } from "@/features/projects/queries";
 import { ProjectCard } from "@/features/projects/components/project-card";
-import { FolderOpen } from "lucide-react";
+import { FolderOpen, Plus } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
+import { PageFrame } from "@/components/page-frame";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("myProjects");
@@ -19,21 +21,23 @@ export default async function MyProjectsPage() {
   const t = await getTranslations("myProjects");
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-title">{t("title")}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
-        </div>
-        <Button asChild>
-          <Link href="/new">{t("newProject")}</Link>
-        </Button>
-      </div>
+    <PageFrame width="medium">
+      <PageHeader
+        title={t("title")}
+        actions={
+          <Button asChild>
+            <Link href="/new">
+              <Plus className="size-4" /> {t("newProject")}
+            </Link>
+          </Button>
+        }
+      />
 
       {projects.length === 0 ? (
         <EmptyState
           icon={FolderOpen}
           title={t("empty")}
+          description={t("emptyBody")}
           action={
             <Button asChild>
               <Link href="/new">{t("emptyCta")}</Link>
@@ -47,6 +51,6 @@ export default async function MyProjectsPage() {
           ))}
         </div>
       )}
-    </div>
+    </PageFrame>
   );
 }

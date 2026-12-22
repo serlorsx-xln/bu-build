@@ -25,48 +25,46 @@ export async function Topbar({
   const nav = await getTranslations("nav");
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border glass px-4 pt-[env(safe-area-inset-top)] lg:px-6">
-      <MobileMenu signedIn={!!user} />
-      <BrandLogo className="text-base lg:hidden" showWordmark={false} />
+    <header className="glass sticky top-0 z-30 border-b border-border pt-[env(safe-area-inset-top)]">
+      <div className="flex h-14 min-w-0 items-center gap-2 px-4 sm:px-6 lg:px-10">
+        {!user && <MobileMenu signedIn={false} />}
+        <BrandLogo className="shrink-0 lg:hidden" showWordmark />
 
-      <div className="flex flex-1 justify-center lg:justify-start">
-        <CommandTrigger />
-      </div>
+        <div className="flex min-w-0 flex-1 justify-end sm:justify-center lg:justify-start">
+          <CommandTrigger />
+        </div>
 
-      <div className="flex items-center gap-1">
-        {user ? (
-          <>
-            <Button asChild size="sm" className="hidden sm:inline-flex lg:hidden">
-              <Link href="/new">
-                <Plus className="size-4" /> {nav("newProject")}
-              </Link>
-            </Button>
-            <TopbarBadgeLinks unread={unread} unreadMessages={unreadMessages} />
-            <div className="hidden items-center gap-1 sm:flex">
-              <LanguageSwitcher label={t("language")} />
-              <ThemeToggle />
-            </div>
-            {user.profile && (
-              <UserMenu
-                name={user.profile.name}
-                username={user.profile.username}
-                email={user.email}
-                avatarUrl={user.profile.avatarUrl}
-                canModerate={canModerate(user)}
-              />
-            )}
-          </>
-        ) : (
-          <>
-            <div className="hidden items-center gap-1 sm:flex">
-              <LanguageSwitcher label={t("language")} />
-              <ThemeToggle />
-            </div>
-            <Button asChild size="sm">
+        <div className="flex shrink-0 items-center gap-0.5">
+          <div className="mr-1 hidden items-center gap-0.5 sm:flex">
+            <LanguageSwitcher label={t("language")} />
+            <ThemeToggle />
+          </div>
+          {user ? (
+            <>
+              <TopbarBadgeLinks unread={unread} unreadMessages={unreadMessages} />
+              <Button asChild size="sm" className="ml-1.5 hidden sm:inline-flex lg:hidden">
+                <Link href="/new">
+                  <Plus /> {nav("newProject")}
+                </Link>
+              </Button>
+              {user.profile && (
+                <div className="ml-1.5 lg:hidden">
+                  <UserMenu
+                    name={user.profile.name}
+                    username={user.profile.username}
+                    email={user.email}
+                    avatarUrl={user.profile.avatarUrl}
+                    canModerate={canModerate(user)}
+                  />
+                </div>
+              )}
+            </>
+          ) : (
+            <Button asChild size="sm" className="ml-1.5">
               <Link href="/">{t("signIn")}</Link>
             </Button>
-          </>
-        )}
+          )}
+        </div>
       </div>
     </header>
   );

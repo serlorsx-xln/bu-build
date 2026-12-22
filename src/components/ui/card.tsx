@@ -2,10 +2,10 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const cardVariants = cva("rounded-lg text-card-foreground", {
+const cardVariants = cva("overflow-hidden rounded-xl text-card-foreground", {
   variants: {
     variant: {
-      default: "border border-border bg-card shadow-soft",
+      default: "border border-border bg-card",
       ghost: "border-0 bg-transparent shadow-none",
     },
   },
@@ -47,7 +47,7 @@ const CardTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("font-semibold leading-none tracking-tight", className)}
+    className={cn("text-[0.9375rem] font-semibold leading-snug tracking-tight", className)}
     {...props}
   />
 ));

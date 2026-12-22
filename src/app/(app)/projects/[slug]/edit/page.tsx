@@ -5,6 +5,8 @@ import { pageRequireUser } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
 import { getProjectBySlug } from "@/features/projects/queries";
 import { ProjectForm } from "@/features/projects/components/project-form";
+import { PageFrame } from "@/components/page-frame";
+import { PageHeader } from "@/components/page-header";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");
@@ -34,11 +36,8 @@ export default async function EditProjectPage({
   const t = await getTranslations("projectForm");
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <div className="mb-6">
-        <h1 className="text-title">{t("editTitle")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("editSubtitle")}</p>
-      </div>
+    <PageFrame width="wide">
+      <PageHeader title={t("editTitle")} />
       <ProjectForm
         projectId={project.id}
         spaces={memberships.map((m) => m.space)}
@@ -57,6 +56,6 @@ export default async function EditProjectPage({
           spaceId: project.spaceId,
         }}
       />
-    </div>
+    </PageFrame>
   );
 }

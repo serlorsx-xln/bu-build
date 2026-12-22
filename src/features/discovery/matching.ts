@@ -2,6 +2,8 @@ import "server-only";
 import { db } from "@/lib/db";
 import { CATEGORY_BY_SLUG, type CategorySlug } from "@/lib/constants";
 import { slugify } from "@/lib/utils";
+import { visiblePublishedWhere } from "@/lib/projects/access";
+import { rolesForSkills } from "@/lib/role-label";
 
 export interface ProjectMatchContext {
   id: string;
@@ -74,8 +76,14 @@ export function scoreProfileForProject(
     if (overlapCount(interests, catTokens) > 0) score += 20;
   }
 
-  const roleTokens = tokenSet(project.openRoles);
-  const roleOverlap = overlapCount(skills, roleTokens);
+  // Roles are compared as canonical slugs, so "Figma" on a profile still
+  // matches a project asking for a "designer".
+  const roleTokens = tokenSet(rolesForSkills(project.openRoles));
+  const skillRoles = tokenSet(rolesForSkills(profile.skills));
+  const roleOverlap = Math.max(
+    overlapCount(skills, tokenSet(project.openRoles)),
+    overlapCount(skillRoles, roleTokens),
+  );
   if (roleOverlap > 0) score += Math.min(25, roleOverlap * 12);
 
   // Bonus when project still needs teammates.
@@ -186,8 +194,10 @@ export async function scoreProjectsForUser(
 
   const projects = await db.project.findMany({
     where: {
-      status: "PUBLISHED",
-      authorId: { not: userId },
+      AND: [
+        visiblePublishedWhere(userId),
+        { authorId: { not: userId } },
+      ],
     },
     orderBy: { createdAt: "desc" },
     take: 60,

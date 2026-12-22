@@ -16,16 +16,16 @@ import { safeInternalPath } from "@/lib/safe-redirect";
 
 export function AuthForm({
   domain,
-  variant = "default",
+  domainHint,
 }: {
   domain: string;
-  variant?: "default" | "minimal";
+  domainHint?: string;
 }) {
   const router = useRouter();
   const params = useSearchParams();
   const t = useTranslations("auth");
   const next = safeInternalPath(params.get("next"));
-  const isMinimal = variant === "minimal";
+  const hint = domainHint ?? `@${domain}`;
 
   const [stage, setStage] = React.useState<"email" | "code">("email");
   const [email, setEmail] = React.useState("");
@@ -69,40 +69,35 @@ export function AuthForm({
 
   return (
     <div>
-      {(!isMinimal || stage === "code") && (
-        <div className={isMinimal ? "mb-6" : "mb-8"}>
-          {!isMinimal && (
-            <h2 className="text-title">{t("signInTitle")}</h2>
+      <div className="mb-7">
+        <h2 className="text-[1.625rem] font-semibold leading-tight tracking-[-0.025em]">
+          {stage === "email" ? t("signInTitle") : t("checkInboxTitle")}
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          {stage === "email" ? (
+            t("signInSubtitle", { domain: hint })
+          ) : (
+            t.rich("codeSentToRich", {
+              email,
+              b: (chunk) => <span className="font-medium text-foreground">{chunk}</span>,
+            })
           )}
-          <p
-            className={
-              isMinimal
-                ? "text-sm leading-relaxed text-muted-foreground"
-                : "mt-1.5 text-sm leading-relaxed text-muted-foreground"
-            }
-          >
-            {stage === "email" && !isMinimal ? (
-              t("signInSubtitle", { domain })
-            ) : stage === "code" ? (
-              t("codeSentTo", { email })
-            ) : null}
-          </p>
-        </div>
-      )}
+        </p>
+      </div>
 
       {stage === "email" ? (
         <form key="email" onSubmit={handleEmail} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="email">{t("emailLabel")}</Label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="email"
                 type="email"
                 autoFocus
                 autoComplete="email"
                 placeholder={t("emailPlaceholder", { domain })}
-                className={cn("pl-10", fieldProps("email").className)}
+                className={cn("h-11 pl-10 text-[0.9375rem]", fieldProps("email").className)}
                 aria-invalid={fieldProps("email")["aria-invalid"]}
                 value={email}
                 onChange={(e) => {
@@ -114,14 +109,10 @@ export function AuthForm({
             </div>
             <FieldError message={errorMessage("email")} field="email" />
           </div>
-          <Button type="submit" className="w-full" disabled={pending}>
-            {pending ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <>
-                {t("sendCode")} <ArrowRight className="size-4" />
-              </>
-            )}
+          <Button type="submit" size="lg" className="w-full" disabled={pending}>
+            {pending && <Loader2 className="size-4 animate-spin" />}
+            {pending ? t("sending") : t("sendCode")}
+            {!pending && <ArrowRight className="size-4" />}
           </Button>
         </form>
       ) : (
@@ -131,11 +122,12 @@ export function AuthForm({
             <Input
               id="code"
               inputMode="numeric"
+              autoComplete="one-time-code"
               autoFocus
               maxLength={6}
               placeholder="••••••"
               className={cn(
-                "h-14 text-center font-mono text-2xl tracking-[0.5em]",
+                "h-14 text-center font-mono text-2xl tabular-nums tracking-[0.5em]",
                 fieldProps("code").className,
               )}
               aria-invalid={fieldProps("code")["aria-invalid"]}
@@ -150,14 +142,12 @@ export function AuthForm({
           </div>
           <Button
             type="submit"
+            size="lg"
             className="w-full"
             disabled={pending || code.length !== 6}
           >
-            {pending ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              t("verify")
-            )}
+            {pending && <Loader2 className="size-4 animate-spin" />}
+            {pending ? t("verifying") : t("verify")}
           </Button>
           <button
             type="button"

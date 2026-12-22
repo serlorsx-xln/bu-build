@@ -16,7 +16,6 @@ function hashCode(email: string, code: string): string {
 const E2E_FIXED_CODE = "123456";
 
 function generateCode(): string {
-  if (env.demoFixedOtp) return env.demoFixedOtp;
   if (env.e2eTestMode) return E2E_FIXED_CODE;
   // 6-digit numeric, cryptographically random
   const buf = new Uint32Array(1);
@@ -60,16 +59,17 @@ export async function verifyOtp(
 
   const matches = record.codeHash === hashCode(normalized, code);
   if (!matches) {
-    await db.otpCode.update({
-      where: { id: record.id },
+    await db.otpCode.updateMany({
+      where: { id: record.id, consumedAt: null },
       data: { attempts: { increment: 1 } },
     });
     return { ok: false, reason: "INVALID" };
   }
 
-  await db.otpCode.update({
-    where: { id: record.id },
+  const consumed = await db.otpCode.updateMany({
+    where: { id: record.id, consumedAt: null },
     data: { consumedAt: new Date() },
   });
+  if (consumed.count === 0) return { ok: false, reason: "INVALID" };
   return { ok: true };
 }

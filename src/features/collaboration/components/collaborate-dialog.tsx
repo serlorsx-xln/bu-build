@@ -35,10 +35,14 @@ export function CollaborateDialog({
   projectId,
   openRoles,
   alreadyRequested,
+  className,
+  size,
 }: {
   projectId: string;
   openRoles: string[];
   alreadyRequested?: boolean;
+  className?: string;
+  size?: "default" | "lg";
 }) {
   const router = useRouter();
   const t = useTranslations("collab");
@@ -81,7 +85,7 @@ export function CollaborateDialog({
 
   if (alreadyRequested) {
     return (
-      <Button variant="outline" disabled>
+      <Button variant="outline" size={size} disabled className={className}>
         <Handshake className="size-4" />
         {t("requestPending")}
       </Button>
@@ -91,9 +95,9 @@ export function CollaborateDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
+        <Button size={size} className={className}>
           <Handshake className="size-4" />
-          {t("collaborate")}
+          {openRoles.length > 0 ? t("requestToJoin") : t("collaborate")}
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -103,17 +107,17 @@ export function CollaborateDialog({
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 xs:grid-cols-2">
             {COLLAB_TYPES.filter((ct) => ct.value !== "INTERESTED").map((ct) => (
               <button
                 key={ct.value}
                 type="button"
                 onClick={() => setType(ct.value)}
                 className={cn(
-                  "rounded-md border p-3 text-left transition-colors",
+                  "rounded-lg border p-3 text-left transition-[border-color,background-color,box-shadow]",
                   type === ct.value
-                    ? "border-primary bg-primary/5"
-                    : "border-border hover:border-foreground/30",
+                    ? "border-foreground bg-card shadow-[0_0_0_1px_var(--foreground)]"
+                    : "border-border bg-card hover:border-border-strong",
                 )}
               >
                 <p className="text-sm font-medium">{t(`types.${ct.value}`)}</p>
@@ -159,7 +163,7 @@ export function CollaborateDialog({
                     clear("message");
                     setMessage(preset);
                   }}
-                  className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+                  className="rounded-md border border-dashed border-border-strong px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-solid hover:text-foreground"
                 >
                   {preset.length > 48 ? `${preset.slice(0, 48)}…` : preset}
                 </button>

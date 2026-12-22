@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Check, Loader2, Plus } from "lucide-react";
+import { Check, Loader2, Plus, Crown } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { toggleSpaceMembershipAction } from "../actions";
@@ -26,9 +26,10 @@ export function JoinButton({
 
   if (isOwner) {
     return (
-      <Button variant="secondary" disabled>
+      <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-[0.8125rem] font-medium text-foreground">
+        <Crown className="size-3.5 text-brand-ink" />
         {t("owner")}
-      </Button>
+      </span>
     );
   }
 

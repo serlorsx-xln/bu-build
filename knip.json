@@ -15,19 +15,13 @@
     "scripts/**/*.ts",
     "public/sw.js"
   ],
-  "project": ["src/**/*.{ts,tsx}", "e2e/**/*.ts"],
-  "ignore": ["deploy/**"],
+  "project": [
+    "src/**/*.{ts,tsx,css}",
+    "e2e/**/*.ts",
+    "prisma/**/*.prisma"
+  ],
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": [
-    "eslint",
-    "eslint-config-next",
-    "@eslint/js",
-    "tailwindcss",
-    "tw-animate-css",
-    "@tailwindcss/postcss"
-  ],
-  "ignoreIssues": {
-    "src/components/ui/**": ["exports", "types"],
-    "e2e/helpers/**": ["exports"]
-  }
+    "eslint-config-next"
+  ]
 }

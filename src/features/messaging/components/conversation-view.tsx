@@ -11,11 +11,9 @@ import { UserAvatar } from "@/components/user-avatar";
 import { UserDisplayName } from "@/components/user-display-name";
 import { TimeAgo } from "@/components/time-ago";
 import { cn } from "@/lib/utils";
-import {
-  sendMessageAction,
-  markConversationReadAction,
-} from "../actions";
+import { sendMessageAction, markConversationReadAction } from "../actions";
 import { useActionToast } from "@/hooks/use-action-toast";
+import { ReportDialog } from "@/features/moderation/components/report-dialog";
 
 interface Msg {
   id: string;
@@ -29,6 +27,7 @@ interface ConversationViewProps {
   conversationId: string;
   currentUserId: string;
   other: { name: string; username: string; avatarUrl: string | null } | null;
+  otherUserId?: string | null;
   initialMessages: Msg[];
 }
 
@@ -36,6 +35,7 @@ export function ConversationView({
   conversationId,
   currentUserId,
   other,
+  otherUserId,
   initialMessages,
 }: ConversationViewProps) {
   const router = useRouter();
@@ -86,7 +86,7 @@ export function ConversationView({
 
   async function send() {
     const body = draft.trim();
-    if (!body) return;
+    if (!body || sending) return;
     const tempId = `temp-${Date.now()}`;
     setMessages((m) => [
       ...m,
@@ -109,9 +109,7 @@ export function ConversationView({
     }
     setMessages((m) =>
       m.map((x) =>
-        x.id === tempId
-          ? { ...x, id: res.data.id, optimistic: false }
-          : x,
+        x.id === tempId ? { ...x, id: res.data.id, optimistic: false } : x,
       ),
     );
     router.refresh();
@@ -120,8 +118,13 @@ export function ConversationView({
   return (
     <div className="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-background">
       {/* Header — shrink-0 so it never collapses when thread scrolls */}
-      <div className="relative z-10 flex shrink-0 min-w-0 items-center gap-3 border-b border-border bg-background px-4 py-3">
-        <Button asChild variant="ghost" size="icon-sm" className="shrink-0 lg:hidden">
+      <div className="relative z-10 flex h-14 shrink-0 min-w-0 items-center gap-3 border-b border-border bg-background px-4">
+        <Button
+          asChild
+          variant="ghost"
+          size="icon-sm"
+          className="shrink-0 lg:hidden"
+        >
           <Link href="/messages" aria-label={common("back")}>
             <ArrowLeft className="size-4" />
           </Link>
@@ -149,6 +152,11 @@ export function ConversationView({
         ) : (
           <span className="text-sm font-medium">{t("conversation")}</span>
         )}
+        {otherUserId && (
+          <div className="ml-auto shrink-0">
+            <ReportDialog targetType="USER" targetId={otherUserId} />
+          </div>
+        )}
       </div>
 
       {/* Messages — only this row scrolls; never scrollIntoView (scrolls the page) */}
@@ -162,8 +170,16 @@ export function ConversationView({
               {t("sayHi")}
             </p>
           )}
-          {messages.map((m) => {
+          {messages.map((m, i) => {
             const mine = m.senderId === currentUserId;
+            // Time only at the end of a run from the same sender.
+            const next = messages[i + 1];
+            const showTime =
+              !next ||
+              next.senderId !== m.senderId ||
+              new Date(next.createdAt).getTime() -
+                new Date(m.createdAt).getTime() >
+                10 * 60_000;
             return (
               <div
                 key={m.id}
@@ -174,25 +190,27 @@ export function ConversationView({
               >
                 <div
                   className={cn(
-                    "min-w-0 max-w-[min(80%,18rem)] overflow-hidden rounded-lg px-3.5 py-2 text-sm",
+                    "min-w-0 max-w-[min(85%,20rem)] overflow-hidden rounded-2xl px-3.5 py-2 text-sm leading-relaxed sm:max-w-[min(75%,28rem)]",
                     mine
                       ? "rounded-br-sm bg-primary text-primary-foreground"
-                      : "rounded-bl-sm bg-muted text-foreground",
+                      : "rounded-bl-sm border border-border bg-card text-foreground",
                     m.optimistic && "opacity-60",
                   )}
                 >
-                  <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                  <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] [text-wrap:wrap]">
                     {m.body}
                   </p>
-                  <TimeAgo
-                    date={m.createdAt}
-                    className={cn(
-                      "mt-0.5 block text-caption",
-                      mine
-                        ? "text-primary-foreground/70"
-                        : "text-muted-foreground",
-                    )}
-                  />
+                  {showTime && (
+                    <TimeAgo
+                      date={m.createdAt}
+                      className={cn(
+                        "mt-0.5 block text-caption",
+                        mine
+                          ? "text-primary-foreground/70"
+                          : "text-muted-foreground",
+                      )}
+                    />
+                  )}
                 </div>
               </div>
             );
@@ -202,9 +220,11 @@ export function ConversationView({
       </div>
 
       {/* Composer — stays pinned in row 3 */}
-      <div className="min-h-0 shrink-0 border-t border-border bg-background p-3">
-        <div className="mx-auto flex w-full max-w-none items-end gap-2 lg:max-w-2xl">
+      <div className="min-h-0 shrink-0 bg-background px-3 pb-3 pt-1">
+        <div className="mx-auto flex w-full max-w-none items-end gap-2 rounded-xl border border-border bg-card p-1.5 shadow-soft transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/20 lg:max-w-2xl">
           <Textarea
+            id="dm-body"
+            aria-label={t("placeholder")}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -214,7 +234,7 @@ export function ConversationView({
               }
             }}
             placeholder={t("placeholder")}
-            className="max-h-32 min-h-11 resize-none"
+            className="max-h-32 min-h-9 resize-none border-0 bg-transparent px-2 py-1.5 !shadow-none focus-visible:!ring-0"
             rows={1}
           />
           <Button

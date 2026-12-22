@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Resend } from "resend";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
+import { escapeHtml } from "@/lib/sanitize";
 
 const resend = env.resendApiKey ? new Resend(env.resendApiKey) : null;
 
@@ -50,7 +51,7 @@ export async function sendEngagementEmail(args: {
     to: user.email,
     subject,
     text: `${body}\n\n${url}`,
-    html: `<p>${body}</p><p><a href="${url}">${url}</a></p>`,
+    html: `<p>${escapeHtml(body)}</p><p><a href="${escapeHtml(url)}">${escapeHtml(url)}</a></p>`,
   });
 }
 
@@ -91,7 +92,7 @@ export async function sendDigestEmail(userId: string): Promise<boolean> {
     to: user.email,
     subject: t("digestSubject"),
     text: `${t("digestIntro")}\n\n${lines}\n\n${url}`,
-    html: `<p>${t("digestIntro")}</p><pre>${lines}</pre><p><a href="${url}">${url}</a></p>`,
+    html: `<p>${escapeHtml(t("digestIntro"))}</p><pre>${escapeHtml(lines)}</pre><p><a href="${escapeHtml(url)}">${escapeHtml(url)}</a></p>`,
   });
   return true;
 }

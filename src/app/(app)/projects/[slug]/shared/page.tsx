@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { getProjectBySlug } from "@/features/projects/queries";
 import { pageRequireVerifiedStudent } from "@/lib/auth/guards";
 import { ProjectSharedSuccess } from "@/features/projects/components/project-shared-success";
+import { PageFrame } from "@/components/page-frame";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("projectShared");
@@ -27,12 +28,12 @@ export default async function ProjectSharedPage({
   const matchCount = Math.max(0, parseInt(sp.matched ?? "0", 10) || 0);
 
   return (
-    <div className="mx-auto max-w-2xl py-8">
+    <PageFrame centered className="py-8">
       <ProjectSharedSuccess
         slug={slug}
         title={project.title}
         matchCount={matchCount}
       />
-    </div>
+    </PageFrame>
   );
 }

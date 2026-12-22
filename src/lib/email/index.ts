@@ -9,7 +9,15 @@ export async function sendOtpEmail(to: string, code: string): Promise<void> {
   const locale = await getLocale();
   const t = await getTranslations({ locale, namespace: "auth.email" });
 
-  if (env.devLogOtp || env.demoFixedOtp || !resend) {
+  if (env.devLogOtp || env.e2eTestMode) {
+    console.log(`\n[BU Build] OTP for ${to}: ${code}\n`);
+    return;
+  }
+
+  if (!resend) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("Email delivery is not configured");
+    }
     console.log(`\n[BU Build] OTP for ${to}: ${code}\n`);
     return;
   }
@@ -17,13 +25,14 @@ export async function sendOtpEmail(to: string, code: string): Promise<void> {
   const subject = t("subject", { appName: env.appName, code });
   const text = t("textBody", { appName: env.appName, code });
 
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from: env.emailFrom,
     to,
     subject,
     html: otpTemplate(code, t),
     text,
   });
+  if (error) throw new Error(error.message);
 }
 
 function otpTemplate(
@@ -41,7 +50,7 @@ function otpTemplate(
           <tr><td>
             <div style="background:#18181b;border:1px solid #4f46e5;border-radius:8px;padding:18px;text-align:center;color:#fafafa;font-size:34px;font-weight:700;letter-spacing:10px;">${code}</div>
           </td></tr>
-          <tr><td style="color:#71717a;font-size:12px;padding-top:28px;">${t("bodyFooter", { domain: env.allowedEmailDomain })}</td></tr>
+          <tr><td style="color:#71717a;font-size:12px;padding-top:28px;">${t("bodyFooter", { domain: env.campusEmailHint })}</td></tr>
         </table>
       </td></tr>
     </table>

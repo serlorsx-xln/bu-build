@@ -40,10 +40,12 @@ export function categoryIconFor(slug?: string | null): LucideIcon {
 export function CategoryIcon({
   slug,
   className,
+  strokeWidth,
 }: {
   slug?: string | null;
   className?: string;
+  strokeWidth?: number;
 }) {
   const Icon = categoryIconFor(slug);
-  return <Icon className={cn("size-3.5", className)} aria-hidden />;
+  return <Icon className={cn("size-3.5", className)} strokeWidth={strokeWidth} aria-hidden />;
 }

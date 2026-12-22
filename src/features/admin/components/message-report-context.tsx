@@ -8,7 +8,7 @@ export async function MessageReportContext({ messageId }: { messageId: string })
   if (!ctx) return null;
 
   return (
-    <div className="mt-3 space-y-2 rounded-md border border-border/60 bg-muted/20 p-3">
+    <div className="mt-3 space-y-2 rounded-xl border border-border/60 bg-muted/20 p-3">
       <p className="text-xs font-medium text-muted-foreground">{t("messageContext")}</p>
       {ctx.context.map((m) => (
         <div key={m.id} className="text-sm">
@@ -19,7 +19,7 @@ export async function MessageReportContext({ messageId }: { messageId: string })
                 username={m.sender.profile.username}
               />
             ) : (
-              "—"
+              "-"
             )}
             :{" "}
           </span>

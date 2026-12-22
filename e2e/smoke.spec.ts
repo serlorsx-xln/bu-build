@@ -25,10 +25,12 @@ test.describe("Smoke", () => {
 
   test("service worker is registered", async ({ page }) => {
     await page.goto("/feed");
+    // Registration happens after load, so wait for it instead of racing it.
     const registered = await page.evaluate(async () => {
       if (!("serviceWorker" in navigator)) return false;
-      const reg = await navigator.serviceWorker.getRegistration("/");
-      return Boolean(reg);
+      const ready = navigator.serviceWorker.ready.then(() => true);
+      const timeout = new Promise<boolean>((r) => setTimeout(() => r(false), 10_000));
+      return Promise.race([ready, timeout]);
     });
     expect(registered).toBe(true);
   });

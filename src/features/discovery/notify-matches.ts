@@ -13,10 +13,12 @@ export async function notifyProjectMatches(projectId: string): Promise<number> {
       slug: true,
       title: true,
       authorId: true,
+      space: { select: { isPrivate: true } },
       roles: { where: { filled: false }, select: { role: true } },
     },
   });
   if (!project) return 0;
+  if (project.space?.isPrivate) return 0;
 
   const candidates = await findUsersForProject(projectId, { limit: 10 });
   if (candidates.length === 0) return 0;

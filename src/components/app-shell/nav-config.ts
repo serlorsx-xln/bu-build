@@ -1,11 +1,12 @@
 import {
+  Bell,
   Compass,
   FolderKanban,
   Home,
   Inbox,
   MessageSquare,
-  Bell,
-  Users,
+  UsersRound,
+  LayoutGrid,
   type LucideIcon,
 } from "lucide-react";
 
@@ -16,20 +17,37 @@ export interface NavItem {
   icon: LucideIcon;
 }
 
-export const PRIMARY_NAV: NavItem[] = [
-  { key: "feed", href: "/feed", icon: Home },
-  { key: "discover", href: "/discover", icon: Compass },
-  { key: "myProjects", href: "/my-projects", icon: FolderKanban },
-  { key: "requests", href: "/requests", icon: Inbox },
-  { key: "spaces", href: "/spaces", icon: Users },
-  { key: "messages", href: "/messages", icon: MessageSquare },
-  { key: "notifications", href: "/notifications", icon: Bell },
+export interface NavGroup {
+  // Translation key under `nav.groups`.
+  key: string;
+  items: NavItem[];
+}
+
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    key: "explore",
+    items: [
+      { key: "feed", href: "/feed", icon: Home },
+      { key: "discover", href: "/discover", icon: Compass },
+      { key: "people", href: "/people", icon: UsersRound },
+      { key: "spaces", href: "/spaces", icon: LayoutGrid },
+    ],
+  },
+  {
+    key: "you",
+    items: [
+      { key: "myProjects", href: "/my-projects", icon: FolderKanban },
+      { key: "requests", href: "/requests", icon: Inbox },
+      { key: "messages", href: "/messages", icon: MessageSquare },
+      { key: "notifications", href: "/notifications", icon: Bell },
+    ],
+  },
 ];
 
 export const MOBILE_TAB_NAV: NavItem[] = [
   { key: "feed", href: "/feed", icon: Home },
-  { key: "discover", href: "/discover", icon: Compass },
-  { key: "requests", href: "/requests", icon: Inbox },
+  { key: "people", href: "/people", icon: UsersRound },
+  { key: "messages", href: "/messages", icon: MessageSquare },
 ];
 
 /** Nav routes hidden for guests (sign-in required). */

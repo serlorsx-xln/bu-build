@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { requireVerifiedStudent } from "@/lib/auth/guards";
+import { requireUser } from "@/lib/auth/guards";
 import { rateLimit } from "@/lib/ratelimit";
 import {
   storage,
@@ -18,7 +18,10 @@ export async function POST(req: Request) {
 
   let user;
   try {
-    user = await requireVerifiedStudent();
+    user = await requireUser();
+    if (!user.emailVerified) {
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
+    }
   } catch {
     return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
   }
@@ -43,7 +46,7 @@ export async function POST(req: Request) {
   }
 
   const safeFolder = folder.replace(/[^a-z0-9-]/gi, "").toLowerCase() || "misc";
-  const key = uploadKey(safeFolder, file.name);
+  const key = uploadKey(safeFolder, file.type);
   const buffer = Buffer.from(await file.arrayBuffer());
   if (!validateUploadMagic(buffer, file.type)) {
     return NextResponse.json({ error: t("unsupportedType") }, { status: 415 });

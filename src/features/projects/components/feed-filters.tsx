@@ -4,7 +4,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { CATEGORIES, SORT_OPTIONS } from "@/lib/constants";
-import { categoryIconFor } from "@/components/category-icon";
 
 const SORT_KEY: Record<string, string> = {
   trending: "trending",
@@ -12,12 +11,13 @@ const SORT_KEY: Record<string, string> = {
   "needs-help": "needsHelp",
 };
 
-const chipActive =
-  "bg-primary/10 text-primary ring-1 ring-primary/20";
-const chipInactive =
-  "text-muted-foreground hover:text-foreground";
-
-export function FeedFilters({ defaultSort = "trending" }: { defaultSort?: string }) {
+export function FeedFilters({
+  defaultSort = "trending",
+  showCategories = true,
+}: {
+  defaultSort?: string;
+  showCategories?: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -34,40 +34,55 @@ export function FeedFilters({ defaultSort = "trending" }: { defaultSort?: string
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-1">
-        {SORT_OPTIONS.map((s) => (
-          <button
-            key={s.value}
-            type="button"
-            onClick={() => update("sort", s.value)}
-            aria-pressed={sort === s.value}
-            className={cn(
-              "rounded-lg px-3 py-1.5 text-sm transition-colors",
-              sort === s.value ? chipActive : chipInactive,
-            )}
-          >
-            {t(`sort.${SORT_KEY[s.value]}`)}
-          </button>
-        ))}
+    <div className="flex min-w-0 flex-col gap-3">
+      <div
+        role="group"
+        aria-label={t("sortLabel")}
+        className="flex shrink-0 items-center gap-5 border-b border-border"
+      >
+        {SORT_OPTIONS.map((s) => {
+          const active = sort === s.value;
+          return (
+            <button
+              key={s.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => update("sort", s.value)}
+              className={cn(
+                "-mb-px whitespace-nowrap border-b-2 pb-2.5 pt-1 text-sm font-medium transition-colors",
+                active
+                  ? "border-foreground text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {t(`sort.${SORT_KEY[s.value]}`)}
+            </button>
+          );
+        })}
       </div>
 
-      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <Chip
-          active={!category}
-          onClick={() => update("category", null)}
-          label={t("all")}
-        />
-        {CATEGORIES.map((c) => (
-          <Chip
-            key={c.slug}
-            active={category === c.slug}
-            onClick={() => update("category", c.slug)}
-            label={tcat(c.slug)}
-            slug={c.slug}
-          />
-        ))}
-      </div>
+      {showCategories && (
+        <div className="relative min-w-0">
+          <div className="no-scrollbar -mx-4 flex min-w-0 gap-1 overflow-x-auto overscroll-x-contain px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0 [mask-image:linear-gradient(to_right,black_calc(100%-4rem),transparent)]">
+            <Chip
+              active={!category}
+              onClick={() => update("category", null)}
+              label={t("all")}
+            />
+            {CATEGORIES.map((c) => (
+              <Chip
+                key={c.slug}
+                active={category === c.slug}
+                onClick={() =>
+                  update("category", category === c.slug ? null : c.slug)
+                }
+                label={tcat(c.slug)}
+              />
+            ))}
+            <span aria-hidden className="w-6 shrink-0" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -76,25 +91,23 @@ function Chip({
   active,
   onClick,
   label,
-  slug,
 }: {
   active: boolean;
   onClick: () => void;
   label: string;
-  slug?: string;
 }) {
-  const Icon = slug ? categoryIconFor(slug) : null;
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors",
-        active ? chipActive : chipInactive,
+        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.8125rem] font-medium transition-colors",
+        active
+          ? "bg-foreground text-background"
+          : "text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground",
       )}
     >
-      {Icon && <Icon className="size-3.5" />}
       {label}
     </button>
   );

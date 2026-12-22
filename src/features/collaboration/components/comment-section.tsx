@@ -4,11 +4,11 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { Loader2, MessageCircle, Reply, Trash2 } from "lucide-react";
+import { Loader2, Reply, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/user-avatar";
-import { EmptyState } from "@/components/empty-state";
 import { TimeAgo } from "@/components/time-ago";
 import { addCommentAction, deleteCommentAction } from "../actions";
 import { normalizeReplyMention } from "../reply-mention";
@@ -82,29 +82,24 @@ export function CommentSection({
   const common = useTranslations("common");
 
   return (
-    <section className="space-y-5">
-      <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight">
-        <MessageCircle className="size-4 text-muted-foreground" />{" "}
+    <section className="space-y-4">
+      <h2 className="flex items-baseline gap-2 text-[1.0625rem] font-semibold tracking-[-0.02em]">
         {t("commentsTitle")}
-        <span className="text-sm font-normal text-muted-foreground">
-          ({total})
-        </span>
+        {total > 0 && <span className="font-normal tabular-nums text-muted-foreground">{total}</span>}
       </h2>
 
       {canComment ? (
         <CommentComposer projectId={projectId} />
       ) : (
-        <p className="text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
           {t("signInToComment")}{" "}
-          <Link href="/" className="font-medium text-primary hover:underline">
+          <Link href="/" className="font-medium text-foreground underline-offset-4 hover:underline">
             {common("signIn")}
           </Link>
         </p>
       )}
 
-      {comments.length === 0 ? (
-        <EmptyState icon={MessageCircle} title={t("noComments")} />
-      ) : (
+      {comments.length === 0 ? null : (
         <div className="space-y-5">
           {comments.map((c) => (
             <CommentThread
@@ -170,9 +165,13 @@ function CommentComposer({
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
+      <div className="rounded-xl border border-input bg-card shadow-soft transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/20">
+      <Label htmlFor={parentId ? `reply-${parentId}` : "comment-body"} className="sr-only">
+        {parentId ? t("replyPlaceholder") : t("commentPlaceholder")}
+      </Label>
       <Textarea
-        id="body"
+        id={parentId ? `reply-${parentId}` : "comment-body"}
         autoFocus={autoFocus}
         value={body}
         onChange={(e) => {
@@ -180,11 +179,10 @@ function CommentComposer({
           setBody(e.target.value);
         }}
         placeholder={parentId ? t("replyPlaceholder") : t("commentPlaceholder")}
-        className={fieldProps("body", "min-h-20").className}
+        className="min-h-20 resize-none border-0 bg-transparent px-3.5 pt-3 !shadow-none focus-visible:!ring-0"
         aria-invalid={fieldProps("body")["aria-invalid"]}
       />
-      <FieldError message={errorMessage("body")} field="body" />
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-2 px-2 pb-2">
         {onDone && (
           <Button variant="ghost" size="sm" onClick={onDone}>
             {common("cancel")}
@@ -195,6 +193,8 @@ function CommentComposer({
           {parentId ? t("reply") : common("post")}
         </Button>
       </div>
+      </div>
+      <FieldError message={errorMessage("body")} field="body" />
     </div>
   );
 }
@@ -296,8 +296,8 @@ function CommentBubble({ comment }: { comment: CommentNode }) {
   const author = comment.author.profile;
 
   return (
-    <div className="rounded-lg rounded-tl-sm border border-border bg-card px-4 py-3">
-      <div className="mb-1 flex items-center gap-2">
+    <div className="pt-0.5">
+      <div className="mb-0.5 flex items-center gap-2">
         {author ? (
           <Link
             href={`/u/${author.username}`}
@@ -310,14 +310,14 @@ function CommentBubble({ comment }: { comment: CommentNode }) {
             />
           </Link>
         ) : (
-          <span className="text-sm font-semibold">—</span>
+          <span className="text-sm font-semibold">-</span>
         )}
         <TimeAgo
           date={comment.createdAt}
           className="text-xs text-muted-foreground"
         />
       </div>
-      <p className="whitespace-pre-wrap break-words text-sm text-foreground/90">
+      <p className="whitespace-pre-wrap break-words text-[0.9375rem] leading-relaxed text-foreground/90">
         <CommentBody body={comment.body} removed={comment.removed} />
       </p>
     </div>

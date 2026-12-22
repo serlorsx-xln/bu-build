@@ -4,16 +4,25 @@ import { useRouter } from "next/navigation";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, MessageSquare } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonProps } from "@/components/ui/button";
 import { startConversationAction } from "../actions";
 import { useActionToast } from "@/hooks/use-action-toast";
 
 export function MessageButton({
   targetUserId,
   label,
+  variant,
+  size,
+  className,
+  iconOnly = false,
 }: {
   targetUserId: string;
   label?: string;
+  variant?: ButtonProps["variant"];
+  size?: ButtonProps["size"];
+  className?: string;
+  /** Icon button; the label becomes the accessible name and tooltip. */
+  iconOnly?: boolean;
 }) {
   const router = useRouter();
   const t = useTranslations("messages");
@@ -30,13 +39,18 @@ export function MessageButton({
         })
       }
       disabled={pending}
+      variant={variant}
+      size={size}
+      className={className}
+      aria-label={iconOnly ? (label ?? t("message")) : undefined}
+      title={iconOnly ? (label ?? t("message")) : undefined}
     >
       {pending ? (
         <Loader2 className="size-4 animate-spin" />
       ) : (
         <MessageSquare className="size-4" />
       )}
-      {label ?? t("message")}
+      {!iconOnly && (label ?? t("message"))}
     </Button>
   );
 }

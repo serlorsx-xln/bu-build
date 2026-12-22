@@ -16,6 +16,7 @@ const NOTIFICATION_I18N_KEYS = [
   "commentedOn",
   "repliedToComment",
   "sentMessage",
+  "spaceInvite",
 ] as const;
 
 export type NotificationI18nKey = (typeof NOTIFICATION_I18N_KEYS)[number];
@@ -30,6 +31,7 @@ export const ACTOR_PREFIX_KEYS = new Set<NotificationI18nKey>([
   "commentedOn",
   "repliedToComment",
   "sentMessage",
+  "spaceInvite",
   "sharedProjectMatch",
   "sharedProjectMatchNoRoles",
 ]);

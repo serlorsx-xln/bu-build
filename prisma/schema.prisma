@@ -182,6 +182,8 @@ model Profile {
   major     String?
   year      Int?
   openToCollab Boolean @default(true)
+  /// Short "what I'm looking for" note shown on People (e.g. "Hackathon team, frontend").
+  lookingFor   String?
   emailOnCollab   Boolean @default(true)
   emailOnInterest Boolean @default(true)
   emailDigest     Boolean @default(false)
@@ -190,6 +192,7 @@ model Profile {
   updatedAt DateTime @updatedAt
 
   @@index([username])
+  @@index([openToCollab, updatedAt])
 }
 
 // ----------------------------- Taxonomy -----------------------------

@@ -14,6 +14,16 @@ import { getValidationMsg, actionError } from "@/i18n/server-messages";
 import { collabRequestSchema, commentSchema } from "./schema";
 import { normalizeReplyMention } from "./reply-mention";
 import { assertPublishedProject } from "@/lib/projects/access";
+import { findOrCreateDirectConversation } from "@/features/messaging/service";
+import { getTranslations } from "next-intl/server";
+import { roleSlug } from "@/lib/role-label";
+
+async function roleDisplayName(role: string): Promise<string> {
+  const slug = roleSlug(role);
+  if (!slug) return role;
+  const t = await getTranslations("project.roles");
+  return t(slug);
+}
 
 export async function toggleInterestAction(
   projectId: string,
@@ -30,14 +40,31 @@ export async function toggleInterestAction(
       return { interested: false };
     }
 
+    const rl = await rateLimit(`interest:${me.id}`, 60, 60 * 60);
+    if (!rl.success) throw new Error(await actionError("tooManyRequests"));
+
     const project = await db.project.findUnique({
       where: { id: projectId },
       select: { authorId: true, title: true, slug: true },
     });
     if (!project) throw new Error(await actionError("projectNotFound"));
-    await assertPublishedProject(projectId);
+    await assertPublishedProject(projectId, me.id);
 
     await db.interest.create({ data: { userId: me.id, projectId } });
+
+    // Toggling off and on again must not ping the author twice in a day.
+    const recentlyNotified = await db.notification.findFirst({
+      where: {
+        recipientId: project.authorId,
+        actorId: me.id,
+        type: "PROJECT_TRENDING",
+        url: `/projects/${project.slug}`,
+        createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+      },
+      select: { id: true },
+    });
+    if (recentlyNotified) return { interested: true };
+
     const actorLabel = formatUserLabel(profile.name, profile.username);
     await createNotification({
       recipientId: project.authorId,
@@ -80,7 +107,20 @@ export async function createCollabRequestAction(
     if (!project) throw new Error(await actionError("projectNotFound"));
     if (project.authorId === me.id)
       throw new Error(await actionError("ownProject"));
-    await assertPublishedProject(data.projectId);
+    await assertPublishedProject(data.projectId, me.id);
+
+    const existing = await db.collaborationRequest.findUnique({
+      where: {
+        projectId_fromId_type: {
+          projectId: data.projectId,
+          fromId: me.id,
+          type: data.type,
+        },
+      },
+    });
+    if (existing?.status === "ACCEPTED") {
+      throw new Error(await actionError("requestAlreadyHandled"));
+    }
 
     const request = await db.collaborationRequest.upsert({
       where: {
@@ -103,6 +143,11 @@ export async function createCollabRequestAction(
         roleWanted: data.roleWanted || null,
       },
     });
+
+    if (existing?.status === "PENDING") {
+      revalidatePath(`/projects/${project.slug}`);
+      return { id: request.id };
+    }
 
     const labels = {
       INTERESTED: "collabInterested",
@@ -142,21 +187,65 @@ export async function createCollabRequestAction(
 export async function respondToRequestAction(
   requestId: string,
   decision: "ACCEPTED" | "DECLINED",
-): Promise<ActionResult<undefined>> {
+): Promise<ActionResult<{ conversationId: string | null }>> {
   return runAction(async () => {
     const me = await requireVerifiedStudent();
     const request = await db.collaborationRequest.findUnique({
       where: { id: requestId },
-      include: { project: { select: { authorId: true, title: true, slug: true } } },
+      include: {
+        project: { select: { authorId: true, title: true, slug: true } },
+      },
     });
     if (!request) throw new Error(await actionError("requestNotFound"));
     if (request.project.authorId !== me.id)
       throw new Error(await actionError("notProjectOwner"));
 
-    await db.collaborationRequest.update({
-      where: { id: requestId },
-      data: { status: decision },
+    await db.$transaction(async (tx) => {
+      const updated = await tx.collaborationRequest.updateMany({
+        where: { id: requestId, status: "PENDING" },
+        data: { status: decision },
+      });
+      if (updated.count === 0) {
+        throw new Error(await actionError("requestAlreadyHandled"));
+      }
+
+      if (decision === "ACCEPTED" && request.roleWanted) {
+        const role = await tx.projectRole.findFirst({
+          where: {
+            projectId: request.projectId,
+            role: request.roleWanted,
+            filled: false,
+          },
+        });
+        if (role) {
+          await tx.projectRole.update({
+            where: { id: role.id },
+            data: { filled: true },
+          });
+        }
+      }
     });
+
+    // Handoff: an accepted request opens a direct conversation with a
+    // first message, so the new teammate knows exactly where to go next.
+    let conversationId: string | null = null;
+    if (decision === "ACCEPTED") {
+      conversationId = await findOrCreateDirectConversation(me.id, request.fromId);
+      const t = await getTranslations("collab");
+      const roleLabel = request.roleWanted
+        ? await roleDisplayName(request.roleWanted)
+        : null;
+      const body = roleLabel
+        ? t("handoffMessageRole", { project: request.project.title, role: roleLabel })
+        : t("handoffMessage", { project: request.project.title });
+      await db.message.create({
+        data: { conversationId, senderId: me.id, body },
+      });
+      await db.conversation.update({
+        where: { id: conversationId },
+        data: { updatedAt: new Date() },
+      });
+    }
 
     const i18nKey =
       decision === "ACCEPTED" ? "requestAccepted" : "requestDeclined";
@@ -165,7 +254,9 @@ export async function respondToRequestAction(
       actorId: me.id,
       type: decision === "ACCEPTED" ? "REQUEST_ACCEPTED" : "REQUEST_DECLINED",
       title: request.project.title,
-      url: `/projects/${request.project.slug}`,
+      url: conversationId
+        ? `/messages/${conversationId}`
+        : `/projects/${request.project.slug}`,
       data: {
         i18nKey,
         params: { project: request.project.title },
@@ -174,7 +265,9 @@ export async function respondToRequestAction(
 
     revalidatePath(`/projects/${request.project.slug}`);
     revalidatePath("/notifications");
-    return undefined;
+    revalidatePath("/requests");
+    if (conversationId) revalidatePath("/messages");
+    return { conversationId };
   });
 }
 
@@ -193,7 +286,7 @@ export async function addCommentAction(
       select: { authorId: true, title: true, slug: true },
     });
     if (!project) throw new Error(await actionError("projectNotFound"));
-    await assertPublishedProject(data.projectId);
+    await assertPublishedProject(data.projectId, me.id);
 
     let storedParentId: string | null = data.parentId || null;
     let body = sanitizePlain(data.body);

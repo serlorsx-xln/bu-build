@@ -11,7 +11,7 @@ test.describe("Feed layout", () => {
     await page.goto("/feed");
     await expect(page.locator("main")).toBeVisible({ timeout: 15_000 });
 
-    const articles = page.locator("main .divide-y article");
+    const articles = page.getByTestId("feed-list").locator("article");
     await expect(articles.first()).toBeVisible();
 
     const count = await articles.count();

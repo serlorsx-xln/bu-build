@@ -11,6 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TagInput } from "@/components/tag-input";
 import { ImageUpload } from "@/components/image-upload";
+import { RolePicker } from "@/components/role-picker";
+import { Textarea } from "@/components/ui/textarea";
 import { completeOnboardingAction, checkUsernameAction } from "../actions";
 import { slugify, cn } from "@/lib/utils";
 import { useFieldErrors } from "@/hooks/use-field-errors";
@@ -30,7 +32,9 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
   const [usernameTouched, setUsernameTouched] = React.useState(false);
   const [available, setAvailable] = React.useState<boolean | null>(null);
   const [headline, setHeadline] = React.useState("");
+  const [roles, setRoles] = React.useState<string[]>([]);
   const [skills, setSkills] = React.useState<string[]>([]);
+  const [lookingFor, setLookingFor] = React.useState("");
   const [interests, setInterests] = React.useState<string[]>([]);
   const { clear, applyResult, fieldProps, errorMessage } = useFieldErrors();
 
@@ -65,15 +69,16 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
         username,
         headline,
         avatarUrl,
-        skills,
+        skills: [...roles, ...skills],
         interests,
+        lookingFor,
       });
       if (!res.ok) {
         applyResult(res);
         const keys = Object.keys(res.fieldErrors ?? {});
         if (keys.some((k) => ["name", "username", "avatarUrl"].includes(k))) {
           setStep(0);
-        } else if (keys.some((k) => k === "headline")) {
+        } else if (keys.some((k) => k === "headline" || k === "skills")) {
           setStep(1);
         } else if (keys.length > 0) {
           setStep(2);
@@ -86,38 +91,51 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
     });
   }
 
+  const steps = [t("stepProfile"), t("stepRoles"), t("stepGoals")];
+
   return (
     <div className="w-full">
-      <p className="mb-6 text-sm text-muted-foreground">
-        {t("stepOf", { current: step + 1, total: 3 })}
-      </p>
+      <div className="mb-8">
+        <div className="flex gap-1.5" aria-hidden>
+          {steps.map((label, i) => (
+            <span
+              key={label}
+              className={cn(
+                "h-1 flex-1 rounded-full transition-colors duration-300",
+                i <= step ? "bg-foreground" : "bg-border",
+              )}
+            />
+          ))}
+        </div>
+        <p className="mt-3 text-xs font-medium text-muted-foreground">
+          {t("stepOf", { current: step + 1, total: 3 })} · {steps[step]}
+        </p>
+      </div>
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={step}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.25 }}
+          initial={{ opacity: 0, x: 12 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -12 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           className="space-y-5"
         >
           {step === 0 && (
             <>
-              <div>
-                <h1 className="text-title">{t("title")}</h1>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  {t("subtitle")}
-                </p>
-              </div>
-              <div className="flex justify-start">
+              <StepTitle title={t("title")} body={t("subtitle")} />
+              <div className="flex items-center gap-4">
                 <ImageUpload
                   value={avatarUrl}
                   onChange={setAvatarUrl}
                   folder="avatars"
                   aspect="square"
                   label={common("addPhoto")}
-                  className="w-28"
+                  className="w-20"
                 />
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {t("photoHint")}
+                </p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="name">{t("nameLabel")}</Label>
@@ -129,7 +147,7 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
                     setName(e.target.value);
                   }}
                   placeholder={t("namePlaceholder")}
-                  {...fieldProps("name")}
+                  {...fieldProps("name", "h-10")}
                 />
                 <FieldError message={errorMessage("name")} field="name" />
               </div>
@@ -142,7 +160,7 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
                   <Input
                     id="username"
                     value={username}
-                    className={cn("pl-7", fieldProps("username").className)}
+                    className={cn("h-10 pl-7", fieldProps("username").className)}
                     aria-invalid={fieldProps("username")["aria-invalid"]}
                     onChange={(e) => {
                       clear("username");
@@ -156,12 +174,10 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
                 </div>
                 <FieldError message={errorMessage("username")} field="username" />
                 {username.length >= 3 && available === false && (
-                  <p className="text-xs text-destructive">
-                    {t("usernameTaken")}
-                  </p>
+                  <p className="text-xs text-destructive">{t("usernameTaken")}</p>
                 )}
                 {username.length >= 3 && available === true && (
-                  <p className="flex items-center gap-1 text-xs text-[var(--success)]">
+                  <p className="flex items-center gap-1 text-xs text-success">
                     <Check className="size-3" /> {t("usernameAvailable")}
                   </p>
                 )}
@@ -171,12 +187,7 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
 
           {step === 1 && (
             <>
-              <div>
-                <h1 className="text-title">{t("bioStepTitle")}</h1>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  {t("bioStepBody")}
-                </p>
-              </div>
+              <StepTitle title={t("rolesStepTitle")} body={t("rolesStepBody")} />
               <div className="space-y-2">
                 <Label htmlFor="headline">{t("bioLabel")}</Label>
                 <Input
@@ -188,23 +199,38 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
                     setHeadline(e.target.value);
                   }}
                   placeholder={t("bioPlaceholder")}
-                  {...fieldProps("headline")}
+                  {...fieldProps("headline", "h-10")}
                 />
-                <FieldError message={errorMessage("headline")} field="headline" />
-                <p className="text-right text-xs text-muted-foreground">
-                  {headline.length}/80
-                </p>
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <FieldError message={errorMessage("headline")} field="headline" />
+                  <span className="ml-auto tabular-nums">{headline.length}/80</span>
+                </div>
+              </div>
+              <div className="space-y-2.5">
+                <Label id="onboarding-roles-label">{t("rolesLabel")}</Label>
+                <RolePicker
+                  value={roles}
+                  onChange={setRoles}
+                  labelledBy="onboarding-roles-label"
+                />
               </div>
             </>
           )}
 
           {step === 2 && (
             <>
-              <div>
-                <h1 className="text-title">{t("skillsStepTitle")}</h1>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  {t("skillsStepBody")}
-                </p>
+              <StepTitle title={t("skillsStepTitle")} body={t("skillsStepBody")} />
+              <div className="space-y-2">
+                <Label htmlFor="lookingFor">{t("lookingForLabel")}</Label>
+                <Textarea
+                  id="lookingFor"
+                  value={lookingFor}
+                  rows={2}
+                  maxLength={160}
+                  onChange={(e) => setLookingFor(e.target.value)}
+                  placeholder={t("lookingForPlaceholder")}
+                  className="min-h-[72px]"
+                />
               </div>
               <div className="space-y-2">
                 <Label>{t("skillsLabel")}</Label>
@@ -213,6 +239,7 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
                   onChange={setSkills}
                   suggestions={skillSuggestions}
                   placeholder={t("skillsPlaceholder")}
+                  max={15}
                 />
               </div>
               <div className="space-y-2">
@@ -229,7 +256,7 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
         </motion.div>
       </AnimatePresence>
 
-      <div className="mt-8 flex items-center gap-3">
+      <div className="mt-8 flex items-center gap-3 border-t border-border pt-5">
         {step > 0 && (
           <Button
             variant="ghost"
@@ -241,11 +268,11 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
         )}
         <div className="flex-1" />
         {step < 2 ? (
-          <Button onClick={() => setStep((s) => s + 1)} disabled={!canNext}>
+          <Button size="lg" onClick={() => setStep((s) => s + 1)} disabled={!canNext}>
             {common("continue")} <ArrowRight className="size-4" />
           </Button>
         ) : (
-          <Button onClick={submit} disabled={pending}>
+          <Button size="lg" onClick={submit} disabled={pending}>
             {pending ? (
               <Loader2 className="size-4 animate-spin" />
             ) : (
@@ -256,6 +283,17 @@ export function OnboardingFlow({ defaultName }: { defaultName: string }) {
           </Button>
         )}
       </div>
+    </div>
+  );
+}
+
+function StepTitle({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="pb-1">
+      <h1 className="text-[1.625rem] font-semibold leading-tight tracking-[-0.025em]">
+        {title}
+      </h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
     </div>
   );
 }

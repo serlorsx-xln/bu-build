@@ -7,9 +7,10 @@ import { searchAll } from "@/features/search/queries";
 import { SearchBox } from "@/features/search/components/search-box";
 import { ProjectCard } from "@/features/projects/components/project-card";
 import { UserAvatar } from "@/components/user-avatar";
-import { UserDisplayName } from "@/components/user-display-name";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/empty-state";
+import { PageFrame } from "@/components/page-frame";
+import { PageHeader, SectionHeader } from "@/components/page-header";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");
@@ -37,87 +38,30 @@ export default async function SearchPage({
   const t = await getTranslations("search");
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <h1 className="mb-4 text-title">{t("title")}</h1>
-      <SearchBox />
+    <PageFrame width="medium">
+      <PageHeader title={t("title")} className="mb-4 sm:mb-5" />
+      <div className="shrink-0">
+        <SearchBox />
+      </div>
 
       {!query ? (
-        <div className="mt-8">
-          <EmptyState icon={SearchIcon} title={t("placeholder")} />
-        </div>
+        <EmptyState icon={SearchIcon} title={t("placeholder")} />
       ) : totalResults === 0 ? (
-        <div className="mt-8">
-          <EmptyState
-            icon={SearchIcon}
-            title={t("noResults")}
-            description={t("noResultsBody")}
-          />
-        </div>
+        <EmptyState
+          icon={SearchIcon}
+          title={t("noResults")}
+          description={t("noResultsBody")}
+        />
       ) : (
         <div className="mt-8 space-y-10">
-          {results.people.length > 0 && (
-            <section>
-              <h2 className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
-                <Users className="size-3.5" /> {t("people")}
-              </h2>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {results.people.map((p) => (
-                  <Link
-                    key={p.id}
-                    href={`/u/${p.username}`}
-                    className="flex items-center gap-3 rounded-md px-2 py-2 transition-colors hover:bg-accent/40"
-                  >
-                    <UserAvatar
-                      name={p.name}
-                      src={p.avatarUrl}
-                      className="size-10"
-                    />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">
-                        <UserDisplayName
-                          name={p.name}
-                          username={p.username}
-                          className="truncate"
-                        />
-                      </p>
-                      {p.headline && (
-                        <p className="truncate text-xs text-muted-foreground">
-                          {p.headline}
-                        </p>
-                      )}
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {(results.tags.length > 0 || results.spaces.length > 0) && (
-            <section className="flex flex-wrap gap-2">
-              {results.spaces.map((s) => (
-                <Link key={s.slug} href={`/spaces/${s.slug}`}>
-                  <Badge variant="outline" className="gap-1 px-3 py-1">
-                    <Users className="size-3" /> {s.name}
-                  </Badge>
-                </Link>
-              ))}
-              {results.tags.map((t) => (
-                <Link key={t.slug} href={`/discover?tag=${t.slug}`}>
-                  <Badge variant="secondary" className="gap-1 px-3 py-1">
-                    <Hash className="size-3" /> {t.name}
-                  </Badge>
-                </Link>
-              ))}
-            </section>
-          )}
-
           {results.projects.length > 0 && (
             <section>
-              <h2 className="mb-3 text-sm text-muted-foreground">{t("projects")}</h2>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <SectionHeader title={t("projects")} />
+              <div className="flex flex-col">
                 {results.projects.map((p) => (
                   <ProjectCard
                     key={p.id}
+                    variant="list"
                     project={p}
                     viewerUserId={user?.id}
                     viewerInterested={p.viewerInterested}
@@ -126,8 +70,59 @@ export default async function SearchPage({
               </div>
             </section>
           )}
+
+          {results.people.length > 0 && (
+            <section>
+              <SectionHeader title={t("people")} />
+              <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                {results.people.map((p) => (
+                  <li key={p.id}>
+                    <Link
+                      href={`/u/${p.username}`}
+                      className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-foreground/[0.02]"
+                    >
+                      <UserAvatar name={p.name} src={p.avatarUrl} className="size-10" />
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-medium">
+                          {p.name}{" "}
+                          <span className="font-normal text-muted-foreground">@{p.username}</span>
+                        </span>
+                        {p.headline && (
+                          <span className="block truncate text-xs text-muted-foreground">
+                            {p.headline}
+                          </span>
+                        )}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {(results.tags.length > 0 || results.spaces.length > 0) && (
+            <section>
+              <SectionHeader title={t("tagsAndSpaces")} />
+              <div className="flex flex-wrap gap-2">
+                {results.spaces.map((s) => (
+                  <Link key={s.slug} href={`/spaces/${s.slug}`}>
+                    <Badge variant="outline" className="gap-1 px-3 py-1">
+                      <Users className="size-3" /> {s.name}
+                    </Badge>
+                  </Link>
+                ))}
+                {results.tags.map((t) => (
+                  <Link key={t.slug} href={`/discover?tag=${t.slug}`}>
+                    <Badge variant="outline" className="gap-1 px-3 py-1">
+                      <Hash className="size-3" /> {t.name}
+                    </Badge>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       )}
-    </div>
+    </PageFrame>
   );
 }

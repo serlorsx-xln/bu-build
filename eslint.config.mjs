@@ -22,8 +22,8 @@ const eslintConfig = [
     ignores: [
       ".next/**",
       "node_modules/**",
-      "prisma/seed.ts",
-      "prisma/apply-sql.ts",
+      // macOS AppleDouble sidecars on non-HFS drives.
+      "**/._*",
     ],
   },
 ];

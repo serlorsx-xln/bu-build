@@ -26,11 +26,13 @@ export function CategoryEditRow({
 
   return (
     <div className="flex flex-wrap items-center gap-2 py-3">
-      <span className="w-24 shrink-0 text-xs text-muted-foreground">{slug}</span>
+      <span className="w-full text-xs text-muted-foreground sm:w-24 sm:shrink-0">
+        {slug}
+      </span>
       <Input
         value={name}
         onChange={(e) => setName(e.target.value)}
-        className="h-8 max-w-[12rem] text-sm"
+        className="h-8 w-full min-w-0 text-sm sm:max-w-[12rem]"
       />
       <Input
         value={sort}

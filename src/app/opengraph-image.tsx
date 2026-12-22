@@ -31,7 +31,6 @@ export default async function OgImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={logoSrc} alt="" width={280} height={92} />
         </div>
         <div

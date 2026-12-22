@@ -31,6 +31,7 @@ export async function completeOnboardingAction(
         avatarUrl: data.avatarUrl || null,
         skills: data.skills,
         interests: data.interests,
+        lookingFor: data.lookingFor ? sanitizePlain(data.lookingFor) : null,
       },
       create: {
         userId: user.id,
@@ -40,6 +41,7 @@ export async function completeOnboardingAction(
         avatarUrl: data.avatarUrl || null,
         skills: data.skills,
         interests: data.interests,
+        lookingFor: data.lookingFor ? sanitizePlain(data.lookingFor) : null,
       },
     });
 
@@ -74,6 +76,7 @@ export async function updateProfileAction(
         major: data.major ? sanitizePlain(data.major) : null,
         year: data.year ?? null,
         openToCollab: data.openToCollab,
+        lookingFor: data.lookingFor ? sanitizePlain(data.lookingFor) : null,
         emailOnCollab: data.emailOnCollab,
         emailOnInterest: data.emailOnInterest,
         emailDigest: data.emailDigest,
@@ -83,6 +86,7 @@ export async function updateProfileAction(
 
     revalidatePath(`/u/${data.username}`);
     revalidatePath("/settings");
+    revalidatePath("/people");
     return { username: data.username };
   });
 }

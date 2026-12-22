@@ -1,15 +1,14 @@
 import { notFound } from "next/navigation";
+import { PageFrame } from "@/components/page-frame";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
-  Briefcase,
+  ArrowUpRight,
   GraduationCap,
-  Handshake,
   Pencil,
-  Rocket,
-  FolderOpen,
+  CalendarDays,
 } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import {
   getProfileByUsername,
@@ -17,15 +16,16 @@ import {
   getCollaborationStats,
 } from "@/features/profile/queries";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/user-avatar";
-import { UserDisplayName } from "@/components/user-display-name";
 import { formatUserLabel } from "@/lib/user-label";
 import { PageBanner } from "@/components/page-banner";
-import { EmptyState } from "@/components/empty-state";
+import { RoleLabel } from "@/components/role-label";
 import { ProjectCard } from "@/features/projects/components/project-card";
 import { attachViewerInterest } from "@/features/projects/viewer-interest";
 import { MessageButton } from "@/features/messaging/components/message-button";
+import { ReportDialog } from "@/features/moderation/components/report-dialog";
+import { splitSkills } from "@/lib/role-label";
+import { profileLinkHref } from "@/lib/external-url";
 import { env } from "@/lib/env";
 
 export async function generateMetadata({
@@ -34,14 +34,17 @@ export async function generateMetadata({
   params: Promise<{ username: string }>;
 }): Promise<Metadata> {
   const { username } = await params;
+  const viewer = await getCurrentUser();
   const [profile, t] = await Promise.all([
-    getProfileByUsername(username),
+    getProfileByUsername(username, viewer),
     getTranslations("metadata"),
   ]);
   if (!profile) return { title: t("profileNotFound") };
   return {
     title: formatUserLabel(profile.name, profile.username),
-    description: profile.headline ?? t("profileDescription", { name: profile.name, appName: env.appName }),
+    description:
+      profile.headline ??
+      t("profileDescription", { name: profile.name, appName: env.appName }),
   };
 }
 
@@ -51,195 +54,237 @@ export default async function ProfilePage({
   params: Promise<{ username: string }>;
 }) {
   const { username } = await params;
-  const profile = await getProfileByUsername(username);
+  const me = await getCurrentUser();
+  const profile = await getProfileByUsername(username, me);
   if (!profile) notFound();
 
-  const [me, projectsRaw, stats, t, settingsT] = await Promise.all([
-    getCurrentUser(),
-    getProfileProjects(profile.userId),
-    getCollaborationStats(profile.userId),
+  const [projectsRaw, stats, t, settingsT, format] = await Promise.all([
+    getProfileProjects(profile.userId, me?.id),
+    getCollaborationStats(profile.userId, me?.id),
     getTranslations("profile"),
     getTranslations("settings"),
+    getFormatter(),
   ]);
   const projects = await attachViewerInterest(projectsRaw, me?.id);
   const isMe = me?.id === profile.userId;
-  const links = (profile.links as Record<string, string> | null) ?? {};
+  const canMessage = !!me?.profile && me.status === "ACTIVE" && !isMe;
+  const links = Object.entries((profile.links as Record<string, string> | null) ?? {}).flatMap(
+    ([k, v]) => {
+      const href = v ? profileLinkHref(k, v) : null;
+      return href ? [{ k, v, href }] : [];
+    },
+  );
+  const { roles, other } = splitSkills(profile.skills);
+  const school = [profile.major, profile.faculty].filter(Boolean).join(" · ");
+
+  const joined = t("joined", {
+    date: format.dateTime(profile.user.createdAt, { month: "short", year: "numeric" }),
+  });
 
   return (
-    <div className="mx-auto max-w-4xl isolate">
-      <PageBanner
-        src={profile.bannerUrl}
-        heightClass="h-32 sm:h-44"
-      />
+    <PageFrame width="medium">
+      {profile.bannerUrl && (
+        <PageBanner src={profile.bannerUrl} heightClass="h-36 sm:h-48" />
+      )}
 
-      <div className="relative z-10 px-1 sm:px-6">
-        <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex items-end gap-4">
-            <UserAvatar
-              name={profile.name}
-              src={profile.avatarUrl}
-              label={formatUserLabel(profile.name, profile.username)}
-              className="size-24 border-4 border-background shadow-soft sm:size-28"
-            />
-            <div className="pb-1">
-              <div className="flex flex-wrap items-center gap-2 pb-1">
-                <h1 className="text-2xl font-bold tracking-tight">
-                  <UserDisplayName
-                    name={profile.name}
-                    username={profile.username}
-                  />
-                </h1>
-                {profile.openToCollab && (
-                  <Badge variant="success" className="gap-1">
-                    <Handshake className="size-3" /> {t("openToCollab")}
-                  </Badge>
-                )}
-              </div>
-            </div>
+      {/* Identity */}
+      <header className={profile.bannerUrl ? "relative z-10 -mt-12 px-1 sm:px-2" : "pt-2"}>
+        <UserAvatar
+          name={profile.name}
+          src={profile.avatarUrl}
+          label={formatUserLabel(profile.name, profile.username)}
+          className="size-20 text-2xl ring-4 ring-background sm:size-24"
+        />
+
+        <div className="mt-5 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+          <div className="min-w-0">
+            <h1 className="break-words text-[1.875rem] font-[650] leading-tight tracking-[-0.032em]">
+              {profile.name}
+            </h1>
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+              <span>@{profile.username}</span>
+              {profile.openToCollab && (
+                <span className="inline-flex items-center gap-1.5 font-medium text-brand-ink">
+                  <span aria-hidden className="size-1.5 rounded-full bg-brand" />
+                  {t("openToCollab")}
+                </span>
+              )}
+            </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-1.5 pt-1">
             {isMe ? (
-              <Button asChild variant="outline">
+              <Button asChild variant="outline" size="sm">
                 <Link href="/settings">
                   <Pencil className="size-4" /> {t("editProfile")}
                 </Link>
               </Button>
             ) : (
-              me && <MessageButton targetUserId={profile.userId} />
+              <>
+                {canMessage && <MessageButton targetUserId={profile.userId} size="sm" />}
+                {me && <ReportDialog targetType="USER" targetId={profile.userId} />}
+              </>
             )}
           </div>
         </div>
 
         {profile.headline && (
-          <p className="mt-4 text-base font-medium">{profile.headline}</p>
-        )}
-        {profile.bio && (
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            {profile.bio}
+          <p className="mt-4 max-w-[40rem] text-[1.0625rem] leading-relaxed text-foreground/85">
+            {profile.headline}
           </p>
         )}
 
-        {/* Meta row */}
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
-          {(profile.faculty || profile.major) && (
-            <span className="flex items-center gap-1.5">
-              <GraduationCap className="size-4" />
-              {[profile.major, profile.faculty].filter(Boolean).join(" · ")}
-              {profile.year
-                ? ` · ${t("yearLabel", { year: profile.year })}`
-                : ""}
-            </span>
+        <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[0.8125rem] text-muted-foreground">
+          {school && (
+            <li className="flex items-center gap-1.5">
+              <GraduationCap className="size-4 shrink-0" />
+              {school}
+              {profile.year ? ` · ${t("yearLabel", { year: profile.year })}` : ""}
+            </li>
           )}
-          {Object.entries(links)
-            .filter(([, v]) => v)
-            .map(([k, v]) => (
-              <a
-                key={k}
-                href={v.startsWith("http") ? v : `https://${v}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                {settingsT(`linkLabels.${k}` as "linkLabels.website")}
-              </a>
-            ))}
-        </div>
+          <li className="flex items-center gap-1.5">
+            <CalendarDays className="size-4 shrink-0" />
+            {joined}
+          </li>
+        </ul>
 
-        {/* Stats */}
-        <div className="mt-5 grid grid-cols-3 divide-x divide-border/60">
-          <Stat icon={Rocket} label={t("projects")} value={stats.projects} />
-          <Stat
-            icon={Handshake}
-            label={t("collaborations")}
-            value={stats.accepted}
-          />
-          <Stat
-            icon={Briefcase}
-            label={t("contributedTo")}
-            value={stats.contributions}
-          />
-        </div>
+        {/* A lone post count repeats the Posted section below; only show the
+            line once there is collaboration history to report. */}
+        {(stats.accepted > 0 || stats.contributions > 0) && (
+          <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[0.8125rem]">
+            <Stat label={t("projects")} value={stats.projects} />
+            {stats.accepted > 0 && <Stat label={t("collaborations")} value={stats.accepted} />}
+            {stats.contributions > 0 && (
+              <Stat label={t("contributedTo")} value={stats.contributions} />
+            )}
+          </dl>
+        )}
+      </header>
 
-        {/* Skills & interests */}
-        {(profile.skills.length > 0 || profile.interests.length > 0) && (
-          <div className="mt-6 space-y-4">
-            {profile.skills.length > 0 && (
-              <div>
-                <p className="mb-2 text-sm text-muted-foreground">{t("skills")}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {profile.skills.map((s) => (
-                    <Badge key={s} variant="secondary">
-                      {s}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            )}
-            {profile.interests.length > 0 && (
-              <div>
-                <p className="mb-2 text-sm text-muted-foreground">{t("interests")}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {profile.interests.map((s) => (
-                    <Badge key={s} variant="outline">
-                      {s}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+      {/* Details, read.cv style: label column + content column */}
+      <div className="mt-10 border-t border-border">
+        {profile.lookingFor && (
+          <Row label={t("lookingFor")} accent>
+            <p className="text-[0.9375rem] leading-relaxed">{profile.lookingFor}</p>
+          </Row>
         )}
 
-        {/* Projects */}
-        <div className="mt-8">
-          <h2 className="mb-4 text-base font-semibold tracking-tight">
-            {t("projects")}
-          </h2>
+        {profile.bio && (
+          <Row label={t("about")}>
+            <p className="max-w-[60ch] whitespace-pre-line text-[0.9375rem] leading-relaxed text-foreground/90">
+              {profile.bio}
+            </p>
+          </Row>
+        )}
+
+        {(roles.length > 0 || other.length > 0) && (
+          <Row label={t("canHelpAs")}>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-[0.9375rem]">
+              {roles.map((r) => (
+                <li key={r} className="font-medium">
+                  <RoleLabel role={r} />
+                </li>
+              ))}
+              {other.map((s) => (
+                <li key={s} className="text-muted-foreground">
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </Row>
+        )}
+
+        {profile.interests.length > 0 && (
+          <Row label={t("interests")}>
+            <p className="text-[0.9375rem] text-foreground/90">{profile.interests.join(", ")}</p>
+          </Row>
+        )}
+
+        {links.length > 0 && (
+          <Row label={t("links")}>
+            <ul className="space-y-1.5">
+              {links.map(({ k, v, href }) => (
+                <li key={k}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex max-w-full items-center gap-2 text-[0.9375rem]"
+                  >
+                    <span className="shrink-0 text-muted-foreground">
+                      {settingsT(`linkLabels.${k}` as "linkLabels.website")}
+                    </span>
+                    <span className="truncate underline decoration-border-strong underline-offset-4 transition-colors group-hover:decoration-foreground">
+                      {v.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                    </span>
+                    <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Row>
+        )}
+
+        <Row label={t("projects")} last>
           {projects.length === 0 ? (
-            <EmptyState
-              icon={FolderOpen}
-              title={isMe ? t("noProjectsOwn") : t("noProjects")}
-              description={isMe ? t("shareFirst") : undefined}
-              action={
-                isMe ? (
-                  <Button asChild>
-                    <Link href="/new">{t("shareFirst")}</Link>
-                  </Button>
-                ) : undefined
-              }
-            />
+            <div>
+              <p className="text-[0.9375rem] text-muted-foreground">
+                {isMe ? t("noProjectsOwn") : t("noProjects")}
+              </p>
+              {isMe && (
+                <Button asChild size="sm" className="mt-4">
+                  <Link href="/new">{t("shareFirst")}</Link>
+                </Button>
+              )}
+            </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="-mt-4 flex flex-col">
               {projects.map((p) => (
                 <ProjectCard
                   key={p.id}
                   project={p}
+                  variant="list"
                   viewerUserId={me?.id}
                   viewerInterested={p.viewerInterested}
+                  hideAuthor
                 />
               ))}
             </div>
           )}
-        </div>
+        </Row>
       </div>
-    </div>
+    </PageFrame>
   );
 }
 
-function Stat({
-  icon: Icon,
+function Row({
   label,
-  value,
+  children,
+  accent,
+  last,
 }: {
-  icon: React.ComponentType<{ className?: string }>;
   label: string;
-  value: number;
+  children: React.ReactNode;
+  accent?: boolean;
+  last?: boolean;
 }) {
   return (
-    <div className="py-3 text-center">
-      <Icon className="mx-auto mb-1 size-4 text-muted-foreground" />
-      <p className="text-xl font-semibold tabular-nums">{value}</p>
-      <p className="text-xs text-muted-foreground">{label}</p>
+    <section
+      className={`grid gap-2 py-6 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-8 ${last ? "" : "border-b border-border"}`}
+    >
+      <h2 className="flex items-center gap-1.5 self-start pt-0.5 text-[0.8125rem] font-medium text-muted-foreground">
+        {accent && <span aria-hidden className="size-1.5 rounded-full bg-brand" />}
+        {label}
+      </h2>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex flex-row-reverse items-baseline justify-end gap-1.5">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="font-semibold tabular-nums text-foreground">{value}</dd>
     </div>
   );
 }
