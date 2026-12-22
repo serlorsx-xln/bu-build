@@ -1,12 +1,7 @@
+import { useTranslations } from "next-intl";
 import { BrowseLoading } from "@/features/projects/components/browse-loading";
 
 export default function FeedLoading() {
-  return (
-    <BrowseLoading
-      titleWidth="w-56"
-      showPoster
-      showRail
-      variant="list"
-    />
-  );
+  const t = useTranslations("feed");
+  return <BrowseLoading title={t("greeting")} variant="list" rail />;
 }

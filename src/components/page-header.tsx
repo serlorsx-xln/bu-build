@@ -5,13 +5,11 @@ import { cn } from "@/lib/utils";
 export function PageHeader({
   title,
   description,
-  eyebrow,
   actions,
   className,
 }: {
   title: ReactNode;
   description?: ReactNode;
-  eyebrow?: ReactNode;
   actions?: ReactNode;
   className?: string;
 }) {
@@ -23,7 +21,6 @@ export function PageHeader({
       )}
     >
       <div className="min-w-0">
-        {eyebrow && <p className="mb-1.5 text-[0.8125rem] font-medium text-muted-foreground">{eyebrow}</p>}
         <h1 className="text-title">{title}</h1>
         {description && (
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
@@ -41,26 +38,24 @@ export function SectionHeader({
   title,
   action,
   className,
-  as: Tag = "h2",
   size = "md",
 }: {
   title: ReactNode;
   action?: ReactNode;
   className?: string;
-  as?: "h2" | "h3";
   /** "sm" for side rails, "md" for page sections. */
   size?: "sm" | "md";
 }) {
   return (
     <div className={cn("mb-3 flex items-center justify-between gap-3", className)}>
-      <Tag
+      <h2
         className={cn(
           "font-semibold text-foreground",
           size === "md" ? "text-[1.0625rem] tracking-[-0.02em]" : "text-sm tracking-[-0.01em]",
         )}
       >
         {title}
-      </Tag>
+      </h2>
       {action && <div className="text-xs text-muted-foreground">{action}</div>}
     </div>
   );

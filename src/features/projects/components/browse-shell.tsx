@@ -4,7 +4,6 @@ import { PageHeader } from "@/components/page-header";
 interface BrowseShellProps {
   title: string;
   subtitle?: string;
-  eyebrow?: ReactNode;
   actions?: ReactNode;
   beforeFilters?: ReactNode;
   filters?: ReactNode;
@@ -15,7 +14,6 @@ interface BrowseShellProps {
 export function BrowseShell({
   title,
   subtitle,
-  eyebrow,
   actions,
   beforeFilters,
   filters,
@@ -33,7 +31,7 @@ export function BrowseShell({
       }
     >
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <PageHeader eyebrow={eyebrow} title={title} description={subtitle} actions={actions} />
+        <PageHeader title={title} description={subtitle} actions={actions} />
 
         {beforeFilters ? <div className="shrink-0">{beforeFilters}</div> : null}
 

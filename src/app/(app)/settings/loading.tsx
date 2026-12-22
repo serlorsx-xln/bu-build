@@ -1,5 +1,7 @@
+import { useTranslations } from "next-intl";
 import { PageLoading } from "@/components/page-loading";
 
-export default function Loading() {
-  return <PageLoading showSubtitle maxWidth="max-w-2xl" rowVariant="form" rows={5} />;
+export default function SettingsLoading() {
+  const t = useTranslations("settings");
+  return <PageLoading title={t("title")} variant="form" />;
 }

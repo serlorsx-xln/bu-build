@@ -4,9 +4,7 @@ import { cn } from "@/lib/utils";
 const widths = {
   narrow: "max-w-2xl",
   medium: "max-w-3xl",
-  content: "max-w-4xl",
   wide: "max-w-5xl",
-  xl: "max-w-6xl",
 } as const;
 
 /**
