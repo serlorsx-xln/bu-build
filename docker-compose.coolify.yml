@@ -51,7 +51,8 @@ services:
       R2_BUCKET: ${R2_BUCKET:-}
       R2_PUBLIC_URL: ${R2_PUBLIC_URL:-}
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
-      SEED_DEMO: ${SEED_DEMO:-false}
+      # TEMPORARY: one-off demo seed on boot; reverted in the next commit.
+      SEED_DEMO: "true"
     volumes:
       - bubuild_uploads:/app/public/uploads
     expose:
