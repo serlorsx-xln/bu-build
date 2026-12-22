@@ -18,7 +18,7 @@
   "project": [
     "src/**/*.{ts,tsx,css}",
     "e2e/**/*.ts",
-    "prisma/**/*.prisma"
+    "prisma/**/*.{ts,prisma}"
   ],
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": [

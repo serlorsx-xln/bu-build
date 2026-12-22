@@ -5,7 +5,8 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
 /**
- * One-time ingest of Rangsit campus JPEGs into public/seed/covers.
+ * One-time ingest of demo photos into public/seed/covers: the Rangsit campus from
+ * Wikimedia Commons, the rest CC0 photos found through Openverse.
  * After this, files live in git. The app never calls these hosts.
  */
 const COVERS = [
@@ -20,6 +21,42 @@ const COVERS = [
   {
     file: "bu-stadium.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Bangkok_University_Stadium.jpg/1280px-Bangkok_University_Stadium.jpg",
+  },
+  {
+    file: "night-market.jpg",
+    url: "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZmw1MDE5MTAxMjI5MS1pbWFnZS1reWNpb2UxdS5qcGc.jpg",
+  },
+  {
+    file: "matcha.jpg",
+    url: "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvaW1hZ2Uvd2Vic2l0ZS8yMDIyLTA0L2xyL2ZyYmV2ZXJhZ2VfaW5fbW9ybmluZ19kb184LWltYWdlLWt5YmM1MnJoLmpwZw.jpg",
+  },
+  {
+    file: "guitar.jpg",
+    url: "https://cdn.stocksnap.io/img-thumbs/960w/X61WN91SJ7.jpg",
+  },
+  {
+    file: "film-kit.jpg",
+    url: "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTEyL2ZsNTE4NTQ3MDgyMTAtaW1hZ2UuanBn.jpg",
+  },
+  {
+    file: "electronics.jpg",
+    url: "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHg5MDgyMDUtaW1hZ2Uta3d5bzVvd2cuanBn.jpg",
+  },
+  {
+    file: "stage-mic.jpg",
+    url: "https://cdn.stocksnap.io/img-thumbs/960w/8KQC04JDT0.jpg",
+  },
+  {
+    file: "coding.jpg",
+    url: "https://cdn.stocksnap.io/img-thumbs/960w/PBTF1NEBCG.jpg",
+  },
+  {
+    file: "sewing.jpg",
+    url: "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHg3NTkyNjMtaW1hZ2Uta3d2eGdlYnQuanBn.jpg",
+  },
+  {
+    file: "vinyl.jpg",
+    url: "https://cdn.stocksnap.io/img-thumbs/960w/0NOS06CDVI.jpg",
   },
 ];
 

@@ -152,7 +152,7 @@ See [`.env.example`](.env.example). Key ones:
 - `STORAGE_DRIVER` — `disk` or `r2`, plus the `R2_*` values for production.
 - `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`: optional Redis rate limiting. Without them Postgres is used.
 - `SEED_ADMIN_EMAIL`: the email that gets the ADMIN role. Optional; when unset no one is promoted.
-- `SEED_DEMO`: `true` seeds demo students and projects, `false` seeds only categories and tags.
+- `SEED_DEMO`: `true` seeds demo people, projects, requests, chats, reports and notifications, `false` seeds only categories and tags. With `SEED_ADMIN_EMAIL` set, that account gets its own posts, inbox and spaces, so every screen has content when you sign in with it.
 
 ---
 

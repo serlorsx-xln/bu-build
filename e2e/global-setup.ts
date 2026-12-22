@@ -5,7 +5,7 @@ import { PrismaClient } from "@prisma/client";
 
 const E2E_READY_EMAIL = "e2e-ready@bu.ac.th";
 const E2E_NEW_EMAIL = "e2e-new@bu.ac.th";
-const E2E_DEMO_PEER_EMAIL = "nicha.j@bu.ac.th";
+const E2E_DEMO_PEER_EMAIL = "nicha@demo.bubuild.invalid";
 const E2E_PRIVATE_SPACE_SLUG = "e2e-private-space";
 const E2E_ADMIN_EMAIL = "admin@bu.ac.th";
 
@@ -96,25 +96,6 @@ export default async function globalSetup() {
         headline: "Test user for E2E",
         skills: ["Testing"],
         interests: ["Quality"],
-      },
-    });
-  }
-
-  // The seed only grants ADMIN; give the moderator a profile so sign-in
-  // lands on the feed instead of onboarding.
-  const adminUser = await db.user.findUnique({
-    where: { email: E2E_ADMIN_EMAIL },
-    include: { profile: true },
-  });
-  if (adminUser && !adminUser.profile) {
-    await db.profile.create({
-      data: {
-        userId: adminUser.id,
-        username: "e2eadmin",
-        name: "E2E Admin",
-        skills: [],
-        interests: [],
-        openToCollab: false,
       },
     });
   }

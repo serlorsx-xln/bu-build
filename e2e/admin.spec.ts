@@ -19,7 +19,7 @@ test.describe("Admin", () => {
     await page.waitForURL(/\/feed/, { timeout: 15_000 });
 
     await page.goto("/admin/projects");
-    const row = page.getByRole("row").filter({ hasText: /StudyBuddy|Published/i }).first();
+    const row = page.getByRole("row").filter({ hasText: "StudyBuddy" });
     await expect(row).toBeVisible();
 
     // Earlier runs (or the other project) may have left this row featured
