@@ -45,8 +45,16 @@ function parseEmailDomains(raw: string | undefined): string[] {
 
 const allowedEmailDomains = parseEmailDomains(process.env.ALLOWED_EMAIL_DOMAIN);
 
+// Server-only canonical URL. PUBLIC_SITE_URL wins so a deploy can pin the
+// public domain even when the platform injects a stale NEXT_PUBLIC_APP_URL.
+const appUrl = (
+  process.env.PUBLIC_SITE_URL ||
+  process.env.NEXT_PUBLIC_APP_URL ||
+  "http://localhost:3000"
+).replace(/\/+$/, "");
+
 export const env = {
-  appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+  appUrl,
   appName: process.env.NEXT_PUBLIC_APP_NAME ?? "BU Build",
   allowedEmailDomains,
   allowedEmailDomain: allowedEmailDomains[0],

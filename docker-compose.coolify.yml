@@ -3,8 +3,8 @@
 #
 # Required env (Coolify UI / set_env) - never commit secrets:
 #   POSTGRES_PASSWORD, AUTH_SECRET
-#   DATABASE_URL, DIRECT_DATABASE_URL
-# NEXT_PUBLIC_APP_URL is pinned below to the public domain.
+#   NEXT_PUBLIC_APP_URL, DATABASE_URL, DIRECT_DATABASE_URL
+# PUBLIC_SITE_URL (pinned below) overrides NEXT_PUBLIC_APP_URL on the server.
 # Optional: RESEND_API_KEY, R2_*, SEED_ADMIN_EMAIL
 
 services:
@@ -32,8 +32,8 @@ services:
       context: .
       dockerfile: deploy/Dockerfile
       args:
-        # Public URL is baked into the build (metadata, sitemap, email links).
-        NEXT_PUBLIC_APP_URL: https://bubuild.s3rx.net
+        # Canonical public URL for metadata, sitemap and email links.
+        PUBLIC_SITE_URL: https://bubuild.s3rx.net
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -41,7 +41,8 @@ services:
       HOSTNAME: 0.0.0.0
       DATABASE_URL: ${DATABASE_URL}
       DIRECT_DATABASE_URL: ${DIRECT_DATABASE_URL}
-      NEXT_PUBLIC_APP_URL: https://bubuild.s3rx.net
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+      PUBLIC_SITE_URL: https://bubuild.s3rx.net
       NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-BU Build}
       ALLOWED_EMAIL_DOMAIN: ${ALLOWED_EMAIL_DOMAIN:-bu.ac.th,bumail.net}
       AUTH_SECRET: ${AUTH_SECRET}
