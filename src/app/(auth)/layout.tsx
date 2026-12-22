@@ -40,7 +40,7 @@ export default async function AuthLayout({
 
           <div className="relative z-10 flex h-full flex-col justify-between p-10 text-white xl:p-12">
             <Link href="/discover" className="inline-flex w-fit items-center gap-2.5">
-              <BrandGlyph className="bg-white text-zinc-900 [&>span:last-child]:ring-zinc-900/0" />
+              <BrandGlyph className="size-8 text-white" />
               <span className="leading-none">
                 <span className="block text-[0.9375rem] font-semibold tracking-[-0.02em]">
                   BU Build
@@ -102,7 +102,7 @@ export default async function AuthLayout({
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
           <div className="absolute inset-x-5 bottom-4 flex items-center gap-2.5 text-white">
-            <BrandGlyph className="bg-white text-zinc-900" />
+            <BrandGlyph className="size-8 text-white" />
             <span className="leading-none">
               <span className="block text-[0.9375rem] font-semibold tracking-[-0.02em]">BU Build</span>
               <span className="mt-1 block text-[0.6875rem] font-medium text-white/85">

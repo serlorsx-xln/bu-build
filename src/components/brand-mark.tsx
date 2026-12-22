@@ -8,34 +8,28 @@ import { cn } from "@/lib/utils";
 const LOGO = "/images/bu-logo.png";
 
 /**
- * BU Build glyph: a faceted diamond (a nod to the Bangkok University
- * diamond) on an ink tile.
+ * BU Build mark: a faceted gem in the spirit of the Bangkok University
+ * diamond, drawn as flat tonal planes of `currentColor` so it adapts to
+ * light and dark surfaces. Keep in sync with src/app/icon.svg.
  */
 export function BrandGlyph({ className }: { className?: string }) {
   return (
-    <span
+    <svg
       aria-hidden
-      className={cn(
-        "relative inline-flex size-7 shrink-0 items-center justify-center rounded-[0.5rem] bg-primary text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.14)]",
-        className,
-      )}
+      viewBox="0 0 32 32"
+      fill="currentColor"
+      className={cn("size-7 shrink-0 text-foreground", className)}
     >
-      <svg viewBox="0 0 24 24" fill="none" className="size-[62%]">
-        <path
-          d="M7 3.5h10l4.5 5L12 20.5 2.5 8.5 7 3.5Z"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M2.5 8.5h19M9.6 8.5 12 20.5l2.4-12M7 3.5l2.6 5L12 3.5l2.4 5L17 3.5"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-          opacity="0.55"
-        />
-      </svg>
-    </span>
+      <path d="M1.5 12 8.5 5.5 12.2 12Z" opacity=".42" />
+      <path d="M8.5 5.5H16L12.2 12Z" opacity=".22" />
+      <path d="M16 5.5 19.8 12h-7.6Z" opacity=".6" />
+      <path d="M16 5.5h7.5L19.8 12Z" opacity=".34" />
+      <path d="M23.5 5.5 30.5 12H19.8Z" opacity=".72" />
+      <path d="M1.5 12h10.7L16 26.5Z" opacity=".78" />
+      <path d="M12.2 12H16v14.5Z" />
+      <path d="M16 12h3.8L16 26.5Z" opacity=".88" />
+      <path d="M19.8 12h10.7L16 26.5Z" />
+    </svg>
   );
 }
 
@@ -66,7 +60,7 @@ export function UniversityLogo({
       height={168}
       priority={priority}
       className={cn(
-        "w-auto max-w-full shrink-0 object-contain object-left dark:invert",
+        "w-auto max-w-full shrink-0 object-contain object-left dark:brightness-0 dark:invert",
         className,
       )}
       style={{ width: "auto", height: heights[size] }}
@@ -84,7 +78,7 @@ export function BrandWordmark({
   const t = useTranslations("brand");
   return (
     <span className={cn("flex min-w-0 flex-col leading-none", className)}>
-      <span className="text-[0.9375rem] font-semibold tracking-[-0.02em] text-foreground">
+      <span className="text-base font-semibold tracking-[-0.025em] text-foreground">
         BU Build
       </span>
       {withTagline && (
@@ -112,7 +106,7 @@ export function BrandLogo({
       href={href}
       aria-label="BU Build"
       className={cn(
-        "inline-flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "inline-flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className,
       )}
     >

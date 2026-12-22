@@ -1,4 +1,4 @@
-const CACHE = "bubuild-shell-v4";
+const CACHE = "bubuild-shell-v5";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/icon.png", "/apple-icon.png"];
 
