@@ -19,16 +19,6 @@ function decodeEntities(value: string): string {
     .replace(/&amp;/g, "&");
 }
 
-/** Escape text for interpolation into HTML (emails). */
-export function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
 // Allow a safe, minimal subset of formatting for long-form bodies.
 export function sanitizeRich(input: string): string {
   return sanitizeHtml(input, {

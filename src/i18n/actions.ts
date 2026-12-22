@@ -1,6 +1,8 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { getCurrentUser } from "@/lib/auth/session";
+import { db } from "@/lib/db";
 import { locales, type Locale } from "./config";
 import { LOCALE_COOKIE } from "./locale";
 
@@ -14,4 +16,7 @@ export async function setLocaleAction(locale: Locale) {
     maxAge: ONE_YEAR,
     sameSite: "lax",
   });
+
+  const user = await getCurrentUser();
+  if (user) await db.user.update({ where: { id: user.id }, data: { locale } });
 }

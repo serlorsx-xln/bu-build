@@ -9,7 +9,6 @@ import { sanitizePlain } from "@/lib/sanitize";
 import { createNotification } from "@/features/notifications/service";
 import { notifyAuthorEngagement } from "@/features/notifications/engagement";
 import { sendEngagementEmail } from "@/lib/email/engagement";
-import { formatUserLabel } from "@/lib/user-label";
 import { getValidationMsg, actionError } from "@/i18n/server-messages";
 import { collabRequestSchema, commentSchema } from "./schema";
 import { normalizeReplyMention } from "./reply-mention";
@@ -65,7 +64,6 @@ export async function toggleInterestAction(
     });
     if (recentlyNotified) return { interested: true };
 
-    const actorLabel = formatUserLabel(profile.name, profile.username);
     await createNotification({
       recipientId: project.authorId,
       actorId: me.id,
@@ -78,12 +76,10 @@ export async function toggleInterestAction(
       },
     });
     await notifyAuthorEngagement(projectId, "first_interest");
-    void sendEngagementEmail({
-      userId: project.authorId,
+    void sendEngagementEmail(project.authorId, {
       kind: "interest",
-      projectTitle: project.title,
-      projectUrl: `/projects/${project.slug}`,
-      actorLabel,
+      project,
+      actor: profile,
     }).catch(() => {});
     return { interested: true };
   });
@@ -155,7 +151,6 @@ export async function createCollabRequestAction(
       OFFER_HELP: "collabOfferHelp",
       COLLABORATE: "collabCollaborate",
     } as const;
-    const actorLabel = formatUserLabel(profile.name, profile.username);
     await createNotification({
       recipientId: project.authorId,
       actorId: me.id,
@@ -170,13 +165,13 @@ export async function createCollabRequestAction(
     });
 
     await notifyAuthorEngagement(data.projectId, "first_request");
-    void sendEngagementEmail({
-      userId: project.authorId,
-      kind: "collab",
-      projectTitle: project.title,
-      projectUrl: `/projects/${project.slug}`,
-      actorLabel,
-      preview: data.message ? sanitizePlain(data.message).slice(0, 120) : undefined,
+    void sendEngagementEmail(project.authorId, {
+      kind: "request",
+      type: data.type,
+      roleWanted: request.roleWanted,
+      message: request.message,
+      project,
+      actor: profile,
     }).catch(() => {});
 
     revalidatePath(`/projects/${project.slug}`);

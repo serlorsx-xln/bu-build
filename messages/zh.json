@@ -117,12 +117,6 @@
       "otpNotFound": "没有有效的验证码，请重新获取。",
       "accountBlocked": "此账户不允许登录。"
     },
-    "email": {
-      "subject": "你的 {appName} 登录验证码：{code}",
-      "bodyIntro": "使用此验证码登录，10 分钟内有效。如非本人操作，请忽略此邮件。",
-      "bodyFooter": "仅校园学生（{domain}）可以发布和协作。",
-      "textBody": "你的 {appName} 登录验证码是 {code}，10 分钟内有效。"
-    },
     "campusAlt": "曼谷大学校园",
     "liveBoard": "正在招募",
     "exploreHint": "任何人都可以浏览，发帖和加入团队需要 BU 邮箱。",
@@ -256,7 +250,7 @@
     "sectionStoryBody": "现在进展如何、下一步是什么、队友具体会做什么。",
     "sectionSpaceBody": "也可以分享到社团空间。",
     "formatHint": "空一行开始新段落，行首加 - 生成列表。",
-    "coverFallback": "没有图片？我们会按分类颜色生成封面。"
+    "coverFallback": "没有图片也可以，我们会使用带分类图标的简洁封面。"
   },
   "collab": {
     "interested": "感兴趣",
@@ -809,15 +803,38 @@
     "engagementViews10": "{project} 已达到 {count} 次浏览",
     "newMessage": "{name} 给你发了一条消息"
   },
-  "emailEngagement": {
-    "collabSubject": "{project} 收到新的合作请求",
-    "interestSubject": "有人对 {project} 感兴趣",
-    "body": "{actor} 在「{project}」上{action}。",
-    "collabAction": "发送了合作请求",
-    "interestAction": "表示了兴趣",
-    "digestSubject": "你今天的看板动态",
-    "digestIntro": "过去 24 小时你帖子上的动态：",
-    "digestLine": "• {title}（{count} 次浏览）"
+  "email": {
+    "otp": {
+      "subject": "你的 {appName} 登录验证码：{code}",
+      "heading": "你的登录验证码",
+      "intro": "输入此验证码登录 {appName}。仅可使用一次，10 分钟内有效。",
+      "ignore": "不是你本人操作？忽略这封邮件即可。没有验证码，任何人都无法登录。",
+      "footer": "{appName} 面向曼谷大学学生（{domain}）。"
+    },
+    "request": {
+      "subject": "{project} 收到新的合作请求",
+      "intro": "接受后会开启聊天，一起商量下一步。如果不合适，也可以拒绝。",
+      "introRole": "对方选择了{role}这个角色。接受后会开启聊天，一起商量下一步。",
+      "messageLabel": "对方的留言",
+      "button": "查看请求"
+    },
+    "interest": {
+      "subject": "有人对 {project} 感兴趣",
+      "intro": "对方收藏了你的帖子。简单打个招呼，团队往往就这样开始。",
+      "button": "查看对方主页"
+    },
+    "digest": {
+      "subject": "你帖子今天的动态",
+      "heading": "你帖子今天的动态",
+      "intro": "过去 24 小时发生了这些事。",
+      "requests": "{count} 个请求",
+      "interests": "{count} 人感兴趣",
+      "comments": "{count} 条评论",
+      "button": "打开我的帖子"
+    },
+    "reasonActivity": "你收到此邮件是因为有人回应了你的帖子。",
+    "reasonDigest": "你收到此邮件是因为开启了每日摘要。",
+    "settings": "邮件设置"
   },
   "metadata": {
     "defaultTitle": "{appName} - 展示你正在创造的内容",

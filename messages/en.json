@@ -117,12 +117,6 @@
       "otpNotFound": "No active code. Request a new one.",
       "accountBlocked": "This account is not allowed to sign in."
     },
-    "email": {
-      "subject": "Your {appName} sign-in code: {code}",
-      "bodyIntro": "Use this code to sign in. It expires in 10 minutes. If you didn't request this, ignore this email.",
-      "bodyFooter": "Only campus students ({domain}) can create posts and collaborate.",
-      "textBody": "Your {appName} sign-in code is {code}. It expires in 10 minutes."
-    },
     "campusAlt": "Bangkok University campus",
     "liveBoard": "Open spots right now",
     "exploreHint": "Anyone can look around. Posting and joining teams needs a BU email.",
@@ -256,7 +250,7 @@
     "sectionStoryBody": "Where it's at, what's next, and what a teammate would actually do.",
     "sectionSpaceBody": "Share it inside a club or class space too.",
     "formatHint": "Blank line for a new paragraph. Start a line with - for a list.",
-    "coverFallback": "No image? We'll make a cover in your category's color."
+    "coverFallback": "No image? A plain cover with the category icon is used."
   },
   "collab": {
     "interested": "Interested",
@@ -809,15 +803,38 @@
     "engagementViews10": "{project} reached {count} views",
     "newMessage": "{name} sent you a message"
   },
-  "emailEngagement": {
-    "collabSubject": "New collaboration request on {project}",
-    "interestSubject": "Someone is interested in {project}",
-    "body": "{actor} {action} on \"{project}\".",
-    "collabAction": "sent a collaboration request",
-    "interestAction": "showed interest",
-    "digestSubject": "Activity on your board today",
-    "digestIntro": "Here's what happened on your posts in the last 24 hours:",
-    "digestLine": "• {title} ({count} views)"
+  "email": {
+    "otp": {
+      "subject": "Your {appName} sign-in code: {code}",
+      "heading": "Your sign-in code",
+      "intro": "Enter this code to sign in to {appName}. It works once and expires in 10 minutes.",
+      "ignore": "Didn't ask for this? You can ignore this email. Nobody can sign in without the code.",
+      "footer": "{appName} is for Bangkok University students ({domain})."
+    },
+    "request": {
+      "subject": "New collaboration request on {project}",
+      "intro": "Accept to open a chat and plan the next steps together. If it isn't a fit, you can decline.",
+      "introRole": "They picked the {role} role. Accept to open a chat and plan the next steps together.",
+      "messageLabel": "Their message",
+      "button": "Review request"
+    },
+    "interest": {
+      "subject": "Someone is interested in {project}",
+      "intro": "They saved your post. A short hello is often how a team starts.",
+      "button": "See their profile"
+    },
+    "digest": {
+      "subject": "Today on your posts",
+      "heading": "Today on your posts",
+      "intro": "Here is what happened in the last 24 hours.",
+      "requests": "{count, plural, one {# request} other {# requests}}",
+      "interests": "{count, plural, one {# person interested} other {# people interested}}",
+      "comments": "{count, plural, one {# comment} other {# comments}}",
+      "button": "Open my posts"
+    },
+    "reasonActivity": "You got this because someone responded to your post.",
+    "reasonDigest": "You got this because you turned on the daily summary.",
+    "settings": "Email settings"
   },
   "metadata": {
     "defaultTitle": "{appName} - Show what you're building",

@@ -2,7 +2,7 @@
 
 import { requestIp } from "@/lib/request-ip";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { runAction, type ActionResult } from "@/lib/action";
@@ -76,14 +76,16 @@ export async function verifyOtpAction(
       throw new Error(messages[result.reason]);
     }
 
+    const locale = await getLocale();
     const user = await db.user.upsert({
       where: { email },
-      update: { emailVerified: new Date() },
+      update: { emailVerified: new Date(), locale },
       create: {
         email,
         role: "STUDENT",
         status: "ACTIVE",
         emailVerified: new Date(),
+        locale,
       },
       include: { profile: true },
     });

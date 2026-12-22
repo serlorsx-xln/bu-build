@@ -117,12 +117,6 @@
       "otpNotFound": "有効なコードがありません。新しいコードをリクエストしてください。",
       "accountBlocked": "このアカウントはログインできません。"
     },
-    "email": {
-      "subject": "{appName} のログインコード：{code}",
-      "bodyIntro": "このコードでログインしてください。10 分で期限切れになります。心当たりがない場合は無視してください。",
-      "bodyFooter": "大学の学生（{domain}）のみ投稿とコラボレーションができます。",
-      "textBody": "{appName} のログインコードは {code} です。10 分で期限切れになります。"
-    },
     "campusAlt": "バンコク大学キャンパス",
     "liveBoard": "いま募集中",
     "exploreHint": "閲覧は誰でも可能。投稿やチーム参加には BU のメールが必要です。",
@@ -256,7 +250,7 @@
     "sectionStoryBody": "現在の状況、次のステップ、メンバーが実際にやること。",
     "sectionSpaceBody": "サークルのスペースにも共有できます。",
     "formatHint": "空行で段落を分け、行頭に - を付けると箇条書きになります。",
-    "coverFallback": "画像がなくても、カテゴリの色でカバーを作成します。"
+    "coverFallback": "画像がなくても、カテゴリのアイコンを使ったシンプルなカバーになります。"
   },
   "collab": {
     "interested": "興味あり",
@@ -809,15 +803,38 @@
     "engagementViews10": "{project} が {count} 回表示されました",
     "newMessage": "{name} さんからメッセージが届きました"
   },
-  "emailEngagement": {
-    "collabSubject": "{project} に新しい協働リクエスト",
-    "interestSubject": "誰かが {project} に興味を持っています",
-    "body": "{actor} が「{project}」で{action}。",
-    "collabAction": "協働リクエストを送信",
-    "interestAction": "興味を示しました",
-    "digestSubject": "今日のボードの動き",
-    "digestIntro": "過去24時間の投稿の動き:",
-    "digestLine": "• {title}（{count} 回表示）"
+  "email": {
+    "otp": {
+      "subject": "{appName} のログインコード：{code}",
+      "heading": "ログインコード",
+      "intro": "このコードを入力して {appName} にログインしてください。1 回だけ使え、10 分で期限切れになります。",
+      "ignore": "心当たりがない場合は、このメールを無視してください。コードがなければ誰もログインできません。",
+      "footer": "{appName} はバンコク大学の学生（{domain}）のためのサービスです。"
+    },
+    "request": {
+      "subject": "{project} に新しい協働リクエスト",
+      "intro": "承認するとチャットが開き、次のステップを相談できます。合わない場合は辞退もできます。",
+      "introRole": "希望する役割は{role}です。承認するとチャットが開き、次のステップを相談できます。",
+      "messageLabel": "メッセージ",
+      "button": "リクエストを見る"
+    },
+    "interest": {
+      "subject": "{project} に興味を持った人がいます",
+      "intro": "あなたの投稿を保存しました。短いあいさつからチームが始まることもあります。",
+      "button": "プロフィールを見る"
+    },
+    "digest": {
+      "subject": "今日の投稿の動き",
+      "heading": "今日の投稿の動き",
+      "intro": "過去 24 時間の動きをまとめました。",
+      "requests": "リクエスト {count} 件",
+      "interests": "{count} 人が興味あり",
+      "comments": "コメント {count} 件",
+      "button": "自分の投稿を開く"
+    },
+    "reasonActivity": "あなたの投稿に反応があったため、このメールをお送りしています。",
+    "reasonDigest": "デイリーサマリーを有効にしているため、このメールをお送りしています。",
+    "settings": "メール設定"
   },
   "metadata": {
     "defaultTitle": "{appName} - つくっているものを見せよう",

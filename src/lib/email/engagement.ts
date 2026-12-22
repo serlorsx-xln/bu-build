@@ -1,98 +1,78 @@
-import "server-only";
-import { getLocale, getTranslations } from "next-intl/server";
-import { Resend } from "resend";
+// No "server-only" here: src/lib/jobs/digest.ts runs this outside Next.
 import { db } from "@/lib/db";
-import { env } from "@/lib/env";
-import { escapeHtml } from "@/lib/sanitize";
+import {
+  digestEmail,
+  emailSettingsUrl,
+  engagementEmail,
+  type EngagementEmail,
+} from "./content";
+import { deliverEmail, emailConfigured } from "./send";
+import { toLocale } from "./translator";
 
-const resend = env.resendApiKey ? new Resend(env.resendApiKey) : null;
-
-type EngagementKind = "collab" | "interest";
-
-export async function sendEngagementEmail(args: {
-  userId: string;
-  kind: EngagementKind;
-  projectTitle: string;
-  projectUrl: string;
-  actorLabel: string;
-  preview?: string;
-}): Promise<void> {
-  if (!resend) return;
-
-  const user = await db.user.findUnique({
-    where: { id: args.userId },
-    include: { profile: true },
-  });
-  if (!user?.profile) return;
-
-  const prefs = user.profile;
-  if (args.kind === "collab" && !prefs.emailOnCollab) return;
-  if (args.kind === "interest" && !prefs.emailOnInterest) return;
-
-  const locale = await getLocale();
-  const t = await getTranslations({ locale, namespace: "emailEngagement" });
-  const subject =
-    args.kind === "collab"
-      ? t("collabSubject", { project: args.projectTitle })
-      : t("interestSubject", { project: args.projectTitle });
-
-  const body = t("body", {
-    actor: args.actorLabel,
-    project: args.projectTitle,
-    action:
-      args.kind === "collab" ? t("collabAction") : t("interestAction"),
-    preview: args.preview ?? "",
-  });
-
-  const url = `${env.appUrl}${args.projectUrl}`;
-
-  await resend.emails.send({
-    from: env.emailFrom,
-    to: user.email,
-    subject,
-    text: `${body}\n\n${url}`,
-    html: `<p>${escapeHtml(body)}</p><p><a href="${escapeHtml(url)}">${escapeHtml(url)}</a></p>`,
-  });
-}
-
-export async function sendDigestEmail(userId: string): Promise<boolean> {
-  if (!resend) return false;
+export async function sendEngagementEmail(
+  userId: string,
+  event: EngagementEmail,
+): Promise<void> {
+  if (!emailConfigured) return;
 
   const user = await db.user.findUnique({
     where: { id: userId },
-    include: { profile: true },
+    select: {
+      email: true,
+      locale: true,
+      profile: { select: { emailOnCollab: true, emailOnInterest: true } },
+    },
+  });
+  if (!user?.profile) return;
+  if (event.kind === "request" && !user.profile.emailOnCollab) return;
+  if (event.kind === "interest" && !user.profile.emailOnInterest) return;
+
+  const { subject, content } = await engagementEmail(toLocale(user.locale), event);
+  await deliverEmail({ to: user.email, subject, content, unsubscribeUrl: emailSettingsUrl });
+}
+
+/** Sends the last day's activity. Returns false when there is nothing to send. */
+export async function sendDigestEmail(userId: string): Promise<boolean> {
+  if (!emailConfigured) return false;
+
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    select: { email: true, locale: true, profile: { select: { emailDigest: true } } },
   });
   if (!user?.profile?.emailDigest) return false;
 
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const createdAt = { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) };
+  const fromOthers = { createdAt, userId: { not: userId } };
+  const comments = { createdAt, removed: false, authorId: { not: userId } };
   const projects = await db.project.findMany({
     where: {
       authorId: userId,
+      status: "PUBLISHED",
       OR: [
-        { interests: { some: { createdAt: { gte: since } } } },
-        { requests: { some: { createdAt: { gte: since } } } },
-        { comments: { some: { createdAt: { gte: since } } } },
+        { requests: { some: { createdAt } } },
+        { interests: { some: fromOthers } },
+        { comments: { some: comments } },
       ],
     },
-    select: { title: true, slug: true, viewCount: true },
+    select: {
+      title: true,
+      slug: true,
+      _count: {
+        select: {
+          requests: { where: { createdAt } },
+          interests: { where: fromOthers },
+          comments: { where: comments },
+        },
+      },
+    },
     take: 10,
   });
-
   if (projects.length === 0) return false;
 
-  const locale = await getLocale();
-  const t = await getTranslations({ locale, namespace: "emailEngagement" });
-  const lines = projects
-    .map((p) => t("digestLine", { title: p.title, count: p.viewCount }))
-    .join("\n");
-
-  const url = `${env.appUrl}/my-projects`;
-  await resend.emails.send({
-    from: env.emailFrom,
-    to: user.email,
-    subject: t("digestSubject"),
-    text: `${t("digestIntro")}\n\n${lines}\n\n${url}`,
-    html: `<p>${escapeHtml(t("digestIntro"))}</p><pre>${escapeHtml(lines)}</pre><p><a href="${escapeHtml(url)}">${escapeHtml(url)}</a></p>`,
-  });
+  const { subject, content } = await digestEmail(
+    toLocale(user.locale),
+    projects.map(({ title, slug, _count }) => ({ title, slug, ..._count })),
+  );
+  await deliverEmail({ to: user.email, subject, content, unsubscribeUrl: emailSettingsUrl });
   return true;
 }
