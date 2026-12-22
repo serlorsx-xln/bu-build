@@ -56,6 +56,22 @@ services:
       - bubuild_uploads:/app/public/uploads
     expose:
       - "3000"
+    # An old proxy route outside this app still claims bubuild.s3rx.net and
+    # points at a dead backend. These routers carry an explicit priority so
+    # traffic for the public domain always reaches this container.
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.bubuild-public.loadbalancer.server.port=3000
+      - traefik.http.routers.bubuild-public-https.rule=Host(`bubuild.s3rx.net`)
+      - traefik.http.routers.bubuild-public-https.entrypoints=https
+      - traefik.http.routers.bubuild-public-https.tls=true
+      - traefik.http.routers.bubuild-public-https.tls.certresolver=letsencrypt
+      - traefik.http.routers.bubuild-public-https.priority=10000
+      - traefik.http.routers.bubuild-public-https.service=bubuild-public
+      - traefik.http.routers.bubuild-public-http.rule=Host(`bubuild.s3rx.net`)
+      - traefik.http.routers.bubuild-public-http.entrypoints=http
+      - traefik.http.routers.bubuild-public-http.priority=10000
+      - traefik.http.routers.bubuild-public-http.service=bubuild-public
     depends_on:
       postgres:
         condition: service_healthy
