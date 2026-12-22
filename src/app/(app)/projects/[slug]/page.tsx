@@ -186,7 +186,6 @@ export default async function ProjectPage({
                 projectId={project.id}
                 openRoles={openRoles.map((r) => r.role)}
                 alreadyRequested={pendingOutgoing}
-                size="lg"
                 className="w-full"
               />
             )}
@@ -354,8 +353,6 @@ export default async function ProjectPage({
                 alt={project.title}
                 fill
                 className="object-cover"
-                sizes="(min-width: 1024px) 760px, 100vw"
-                priority
               />
             </div>
           )}
@@ -365,7 +362,7 @@ export default async function ProjectPage({
 
           {/* Body */}
           <section className="mt-10">
-            <SectionHeader title={t("about")} as="h2" />
+            <SectionHeader title={t("about")} />
             <ProjectBody body={project.body} />
             {tags.length > 0 && (
               <div className="mt-6 flex flex-wrap gap-1.5">
@@ -383,7 +380,7 @@ export default async function ProjectPage({
           {/* Gallery */}
           {project.media.length > 0 && (
             <section className="mt-10">
-              <SectionHeader title={t("gallery")} as="h2" />
+              <SectionHeader title={t("gallery")} />
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {project.media.map((m) =>
                   m.type === "VIDEO" ? (
@@ -398,7 +395,7 @@ export default async function ProjectPage({
                       key={m.id}
                       className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-muted"
                     >
-                      <AppImage src={m.url} alt="" fill className="object-cover" sizes="260px" />
+                      <AppImage src={m.url} alt="" fill className="object-cover" />
                     </div>
                   ),
                 )}
@@ -409,7 +406,7 @@ export default async function ProjectPage({
           {/* Team */}
           {team.length > 0 && (
             <section className="mt-10">
-              <SectionHeader title={t("team")} as="h2" />
+              <SectionHeader title={t("team")} />
               <ul className="grid gap-2 sm:grid-cols-2">
                 {author && (
                   <TeamRow
@@ -440,7 +437,7 @@ export default async function ProjectPage({
           {isOwner && (
             <section id="requests" className="mt-10 scroll-mt-24">
               <SectionHeader
-                as="h2"
+               
                 title={tc("requestsTitle")}
                 action={
                   pendingRequests.length > 0 ? (
@@ -615,7 +612,7 @@ async function RelatedProjects({
   const t = await getTranslations("project");
   return (
     <section className="mt-16 border-t border-border pt-10">
-      <SectionHeader title={t("related")} as="h2" />
+      <SectionHeader title={t("related")} />
       <div className="grid gap-x-8 gap-y-1 md:grid-cols-2 xl:grid-cols-3">
         {related.map((p) => (
           <ProjectMini key={p.id} project={p} />

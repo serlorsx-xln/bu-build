@@ -32,8 +32,6 @@ export default async function AuthLayout({
             src={CAMPUS}
             alt={t("auth.campusAlt")}
             fill
-            priority
-            sizes="(min-width: 1024px) 60vw, 0px"
             className="object-cover object-[35%_50%]"
           />
           <div className="absolute inset-0 bg-[linear-gradient(180deg,oklch(0.16_0.01_85/0.55)_0%,oklch(0.16_0.01_85/0.05)_26%,oklch(0.15_0.01_85/0.55)_48%,oklch(0.13_0.01_85/0.94)_72%,oklch(0.12_0.01_85/0.97)_100%)]" />
@@ -96,8 +94,6 @@ export default async function AuthLayout({
             src={CAMPUS}
             alt=""
             fill
-            priority
-            sizes="100vw"
             className="object-cover object-[40%_45%]"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />

@@ -75,7 +75,6 @@ export function ImageUpload({
             alt={uploadLabel}
             fill
             className="object-cover"
-            sizes="(max-width: 768px) 100vw, 600px"
           />
           <button
             type="button"

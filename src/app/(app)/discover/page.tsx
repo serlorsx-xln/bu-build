@@ -55,7 +55,7 @@ export default async function DiscoverPage({
     <>
       {picks.length >= 2 && (
         <div className="mb-10 border-b border-border pb-10">
-          <FeaturedRail projects={picks} wide title={user ? t("suggestedForYou") : undefined} />
+          <FeaturedRail projects={picks} title={user ? t("suggestedForYou") : undefined} />
         </div>
       )}
 

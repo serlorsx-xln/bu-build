@@ -4,7 +4,6 @@ import { optionalUploadUrl, uploadUrl } from "@/lib/upload-url";
 import type { ValidationMsg } from "@/i18n/server-messages";
 
 export function projectSchema(v: ValidationMsg) {
-  const stageValues = PROJECT_STAGES.map((s) => s.value) as [string, ...string[]];
   return z.object({
     title: z.string().trim().min(4, v("titleMin")).max(120),
     summary: z
@@ -14,7 +13,7 @@ export function projectSchema(v: ValidationMsg) {
       .max(200, v("summaryMax")),
     body: z.string().trim().min(20, v("bodyMin")).max(8000),
     categorySlug: z.string().min(1, v("categoryRequired")),
-    stage: z.enum(stageValues),
+    stage: z.enum(PROJECT_STAGES),
     coverImageUrl: optionalUploadUrl(v),
     collaborationType: z.string().trim().max(120).optional().or(z.literal("")),
     contactMethod: z.string().trim().max(120).optional().or(z.literal("")),

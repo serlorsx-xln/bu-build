@@ -57,10 +57,11 @@ export async function setProjectFeaturedAction(
   });
 }
 
+const PIN_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+
 export async function setProjectPinnedAction(
   projectId: string,
   pinned: boolean,
-  days = 7,
 ): Promise<ActionResult<undefined>> {
   return runAction(async () => {
     const me = await requireModerator();
@@ -75,7 +76,7 @@ export async function setProjectPinnedAction(
       where: { id: projectId },
       data: {
         pinnedUntil: pinned
-          ? new Date(Date.now() + days * 24 * 60 * 60 * 1000)
+          ? new Date(Date.now() + PIN_DURATION_MS)
           : null,
       },
     });
@@ -144,7 +145,6 @@ export async function adminRemoveCommentAction(
 
 export async function adminRestoreCommentAction(
   commentId: string,
-  body?: string,
 ): Promise<ActionResult<undefined>> {
   return runAction(async () => {
     const me = await requireModerator();
@@ -152,10 +152,7 @@ export async function adminRestoreCommentAction(
     if (!comment) throw new Error(await actionError("commentNotFound"));
     await db.comment.update({
       where: { id: commentId },
-      data: {
-        removed: false,
-        body: body?.trim() ? sanitizePlain(body) : comment.body,
-      },
+      data: { removed: false },
     });
     await logModeration(me.id, "RESTORE_CONTENT", "COMMENT", commentId);
     revalidatePath("/admin/comments");

@@ -4,22 +4,14 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Check, Link2 } from "lucide-react";
 import { toast } from "sonner";
-import { Button, type ButtonProps } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 export function ShareButton({
   title,
   path,
-  variant = "ghost",
-  size = "icon-sm",
-  withLabel = false,
-  className,
 }: {
   title: string;
   path: string;
-  variant?: ButtonProps["variant"];
-  size?: ButtonProps["size"];
-  withLabel?: boolean;
-  className?: string;
 }) {
   const t = useTranslations("project");
   const [copied, setCopied] = React.useState(false);
@@ -48,14 +40,12 @@ export function ShareButton({
   return (
     <Button
       type="button"
-      variant={variant}
-      size={size}
+      variant="ghost"
+      size="icon-sm"
       onClick={share}
       aria-label={t("share")}
-      className={className}
     >
       <Icon className="size-4" />
-      {withLabel && t("share")}
     </Button>
   );
 }

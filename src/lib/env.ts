@@ -70,10 +70,6 @@ export const env = {
     process.env.E2E_TEST_MODE === "true" &&
     (process.env.NEXT_PUBLIC_APP_URL ?? "").match(/localhost|127\.0\.0\.1/) !=
       null,
-  upstash: {
-    redisRestUrl: process.env.UPSTASH_REDIS_REST_URL ?? "",
-    redisRestToken: process.env.UPSTASH_REDIS_REST_TOKEN ?? "",
-  },
   storageDriver: (process.env.STORAGE_DRIVER ?? "disk") as "disk" | "r2",
   r2: {
     accountId: process.env.R2_ACCOUNT_ID ?? "",

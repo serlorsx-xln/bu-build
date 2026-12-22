@@ -55,7 +55,6 @@ export async function createReportAction(
 export async function updateReportStatusAction(
   reportId: string,
   status: ReportStatus,
-  notes?: string,
 ): Promise<ActionResult<undefined>> {
   return runAction(async () => {
     const me = await requireModerator();
@@ -70,7 +69,6 @@ export async function updateReportStatusAction(
         targetType: report.targetType,
         targetId: report.targetId,
         reportId: report.id,
-        notes: notes ? sanitizePlain(notes) : null,
       },
     });
     revalidatePath("/admin/reports");

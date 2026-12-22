@@ -34,50 +34,23 @@ export function BrandGlyph({ className }: { className?: string }) {
 }
 
 /** Official Bangkok University lockup (raster, used sparingly). */
-export function UniversityLogo({
-  className,
-  size = "md",
-  priority = false,
-}: {
-  className?: string;
-  size?: "xs" | "sm" | "md" | "lg" | "xl";
-  priority?: boolean;
-}) {
+export function UniversityLogo() {
   const t = useTranslations("brand");
-  const heights = {
-    xs: "1.75rem",
-    sm: "2.5rem",
-    md: "3.5rem",
-    lg: "4rem",
-    xl: "5rem",
-  } as const;
-
   return (
     <AppImage
       src={LOGO}
       alt={t("universityName")}
       width={512}
       height={168}
-      priority={priority}
-      className={cn(
-        "w-auto max-w-full shrink-0 object-contain object-left dark:brightness-0 dark:invert",
-        className,
-      )}
-      style={{ width: "auto", height: heights[size] }}
+      className="h-9 w-auto max-w-full shrink-0 object-contain object-left dark:brightness-0 dark:invert"
     />
   );
 }
 
-export function BrandWordmark({
-  className,
-  withTagline = false,
-}: {
-  className?: string;
-  withTagline?: boolean;
-}) {
+export function BrandWordmark({ withTagline = false }: { withTagline?: boolean }) {
   const t = useTranslations("brand");
   return (
-    <span className={cn("flex min-w-0 flex-col leading-none", className)}>
+    <span className="flex min-w-0 flex-col leading-none">
       <span className="text-base font-semibold tracking-[-0.025em] text-foreground">
         BU Build
       </span>

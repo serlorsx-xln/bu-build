@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
 
 /** Two-column form section: label column on the left, fields on the right. */
 export function FormSection({
@@ -7,21 +6,16 @@ export function FormSection({
   title,
   description,
   children,
-  className,
 }: {
   id?: string;
   title: string;
   description?: string;
   children: ReactNode;
-  className?: string;
 }) {
   return (
     <section
       id={id}
-      className={cn(
-        "grid scroll-mt-24 gap-5 py-8 first:pt-0 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10",
-        className,
-      )}
+      className="grid scroll-mt-24 gap-5 py-8 first:pt-0 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10"
     >
       <div>
         <h2 className="text-[0.9375rem] font-semibold tracking-tight">{title}</h2>

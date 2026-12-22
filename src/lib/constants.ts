@@ -1,5 +1,5 @@
 // Categories carry a Lucide icon name (resolved in category-icon.tsx) instead of
-// emoji. Per-category accent colors are intentionally gone — the design uses a
+// emoji. Per-category accent colors are intentionally gone: the design uses a
 // single neutral category treatment so the feed reads calm and scannable.
 export const CATEGORIES = [
   { slug: "tech", name: "Tech", icon: "Code" },
@@ -60,39 +60,15 @@ export const LEGACY_ROLE_TO_SLUG: Record<string, RoleSlug> = {
 };
 
 export const PROJECT_STAGES = [
-  { value: "IDEA", label: "Idea" },
-  { value: "PLANNING", label: "Planning" },
-  { value: "BUILDING", label: "Building" },
-  { value: "LAUNCHED", label: "Launched" },
-  { value: "SCALING", label: "Scaling" },
-  { value: "PAUSED", label: "Paused" },
+  "IDEA",
+  "PLANNING",
+  "BUILDING",
+  "LAUNCHED",
+  "SCALING",
+  "PAUSED",
 ] as const;
 
-export const COLLAB_TYPES = [
-  {
-    value: "INTERESTED",
-    label: "Interested",
-    description: "Follow this project's journey",
-  },
-  {
-    value: "JOIN",
-    label: "Join Project",
-    description: "Ask to join the team",
-  },
-  {
-    value: "OFFER_HELP",
-    label: "Offer Help",
-    description: "Offer a specific skill",
-  },
-  {
-    value: "COLLABORATE",
-    label: "Collaborate",
-    description: "Propose working together",
-  },
-] as const;
+/** Request types offered in the dialog. INTERESTED is its own toggle. */
+export const COLLAB_REQUEST_TYPES = ["JOIN", "OFFER_HELP", "COLLABORATE"] as const;
 
-export const SORT_OPTIONS = [
-  { value: "trending", label: "Trending" },
-  { value: "newest", label: "Newest" },
-  { value: "needs-help", label: "Needs help" },
-] as const;
+export const SORT_OPTIONS = ["trending", "newest", "needs-help"] as const;

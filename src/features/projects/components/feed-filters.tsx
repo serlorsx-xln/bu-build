@@ -5,19 +5,13 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { CATEGORIES, SORT_OPTIONS } from "@/lib/constants";
 
-const SORT_KEY: Record<string, string> = {
+const SORT_KEY = {
   trending: "trending",
   newest: "newest",
   "needs-help": "needsHelp",
-};
+} as const;
 
-export function FeedFilters({
-  defaultSort = "trending",
-  showCategories = true,
-}: {
-  defaultSort?: string;
-  showCategories?: boolean;
-}) {
+export function FeedFilters({ defaultSort = "trending" }: { defaultSort?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -41,13 +35,13 @@ export function FeedFilters({
         className="flex shrink-0 items-center gap-5 border-b border-border"
       >
         {SORT_OPTIONS.map((s) => {
-          const active = sort === s.value;
+          const active = sort === s;
           return (
             <button
-              key={s.value}
+              key={s}
               type="button"
               aria-pressed={active}
-              onClick={() => update("sort", s.value)}
+              onClick={() => update("sort", s)}
               className={cn(
                 "-mb-px whitespace-nowrap border-b-2 pb-2.5 pt-1 text-sm font-medium transition-colors",
                 active
@@ -55,34 +49,32 @@ export function FeedFilters({
                   : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
-              {t(`sort.${SORT_KEY[s.value]}`)}
+              {t(`sort.${SORT_KEY[s]}`)}
             </button>
           );
         })}
       </div>
 
-      {showCategories && (
-        <div className="relative min-w-0">
-          <div className="no-scrollbar -mx-4 flex min-w-0 gap-1 overflow-x-auto overscroll-x-contain px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0 [mask-image:linear-gradient(to_right,black_calc(100%-4rem),transparent)]">
+      <div className="relative min-w-0">
+        <div className="no-scrollbar -mx-4 flex min-w-0 gap-1 overflow-x-auto overscroll-x-contain px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0 [mask-image:linear-gradient(to_right,black_calc(100%-4rem),transparent)]">
+          <Chip
+            active={!category}
+            onClick={() => update("category", null)}
+            label={t("all")}
+          />
+          {CATEGORIES.map((c) => (
             <Chip
-              active={!category}
-              onClick={() => update("category", null)}
-              label={t("all")}
+              key={c.slug}
+              active={category === c.slug}
+              onClick={() =>
+                update("category", category === c.slug ? null : c.slug)
+              }
+              label={tcat(c.slug)}
             />
-            {CATEGORIES.map((c) => (
-              <Chip
-                key={c.slug}
-                active={category === c.slug}
-                onClick={() =>
-                  update("category", category === c.slug ? null : c.slug)
-                }
-                label={tcat(c.slug)}
-              />
-            ))}
-            <span aria-hidden className="w-6 shrink-0" />
-          </div>
+          ))}
+          <span aria-hidden className="w-6 shrink-0" />
         </div>
-      )}
+      </div>
     </div>
   );
 }

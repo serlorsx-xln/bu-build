@@ -27,7 +27,7 @@ export async function Topbar({
   return (
     <header className="glass sticky top-0 z-30 border-b border-border pt-[env(safe-area-inset-top)]">
       <div className="flex h-14 min-w-0 items-center gap-2 px-4 sm:px-6 lg:px-10">
-        {!user && <MobileMenu signedIn={false} />}
+        {!user && <MobileMenu />}
         <BrandLogo className="shrink-0 lg:hidden" showWordmark />
 
         <div className="flex min-w-0 flex-1 justify-end sm:justify-center lg:justify-start">

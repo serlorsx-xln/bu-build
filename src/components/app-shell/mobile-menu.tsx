@@ -109,14 +109,7 @@ function MobileMenuPanel({
           <ThemeToggle />
           <LanguageSwitcher />
         </div>
-        {signedIn ? (
-          // The bottom bar already has a + button right under this sheet.
-          sheet ? null : (
-            <Button asChild size="sm">
-              <Link href="/new">{nav("newProject")}</Link>
-            </Button>
-          )
-        ) : (
+        {!signedIn && (
           <Button asChild size="sm">
             <Link href="/">{common("signIn")}</Link>
           </Button>
@@ -151,13 +144,14 @@ export function MobileMenuSheet({
   );
 }
 
-export function MobileMenu({ signedIn }: { signedIn: boolean }) {
+/** Guest menu in the top bar. Signed-in users get theirs from the bottom bar. */
+export function MobileMenu() {
   const [open, setOpen] = React.useState(false);
   const nav = useTranslations("nav");
 
   return (
     <MobileMenuSheet
-      signedIn={signedIn}
+      signedIn={false}
       open={open}
       onOpenChange={setOpen}
       trigger={

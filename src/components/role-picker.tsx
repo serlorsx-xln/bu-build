@@ -14,13 +14,11 @@ export function RolePicker({
   value,
   onChange,
   max = 5,
-  id,
   labelledBy,
 }: {
   value: string[];
   onChange: (value: string[]) => void;
   max?: number;
-  id?: string;
   /** Id of the visible label, so the group has an accessible name. */
   labelledBy?: string;
 }) {
@@ -37,7 +35,7 @@ export function RolePicker({
   };
 
   return (
-    <div id={id} role="group" aria-labelledby={labelledBy} className="flex flex-wrap gap-1.5">
+    <div role="group" aria-labelledby={labelledBy} className="flex flex-wrap gap-1.5">
       {ROLE_SLUGS.map((slug) => {
         const on = selected.has(slug);
         return (

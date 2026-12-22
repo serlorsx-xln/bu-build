@@ -26,7 +26,7 @@ import {
 import { FieldError } from "@/components/field-error";
 import { RoleLabel } from "@/components/role-label";
 import { useFieldErrors } from "@/hooks/use-field-errors";
-import { COLLAB_TYPES } from "@/lib/constants";
+import { COLLAB_REQUEST_TYPES } from "@/lib/constants";
 import { createCollabRequestAction } from "../actions";
 import { asStringArray } from "@/i18n/deep-merge";
 import { cn } from "@/lib/utils";
@@ -36,20 +36,18 @@ export function CollaborateDialog({
   openRoles,
   alreadyRequested,
   className,
-  size,
 }: {
   projectId: string;
   openRoles: string[];
   alreadyRequested?: boolean;
   className?: string;
-  size?: "default" | "lg";
 }) {
   const router = useRouter();
   const t = useTranslations("collab");
   const [open, setOpen] = React.useState(false);
-  const [type, setType] = React.useState<
-    "INTERESTED" | "JOIN" | "OFFER_HELP" | "COLLABORATE"
-  >(openRoles.length > 0 ? "JOIN" : "OFFER_HELP");
+  const [type, setType] = React.useState<(typeof COLLAB_REQUEST_TYPES)[number]>(
+    openRoles.length > 0 ? "JOIN" : "OFFER_HELP",
+  );
   const [message, setMessage] = React.useState("");
   const [roleWanted, setRoleWanted] = React.useState(openRoles[0] ?? "");
   const [pending, start] = React.useTransition();
@@ -85,7 +83,7 @@ export function CollaborateDialog({
 
   if (alreadyRequested) {
     return (
-      <Button variant="outline" size={size} disabled className={className}>
+      <Button variant="outline" size="lg" disabled className={className}>
         <Handshake className="size-4" />
         {t("requestPending")}
       </Button>
@@ -95,7 +93,7 @@ export function CollaborateDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size={size} className={className}>
+        <Button size="lg" className={className}>
           <Handshake className="size-4" />
           {openRoles.length > 0 ? t("requestToJoin") : t("collaborate")}
         </Button>
@@ -108,21 +106,21 @@ export function CollaborateDialog({
 
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-2 xs:grid-cols-2">
-            {COLLAB_TYPES.filter((ct) => ct.value !== "INTERESTED").map((ct) => (
+            {COLLAB_REQUEST_TYPES.map((ct) => (
               <button
-                key={ct.value}
+                key={ct}
                 type="button"
-                onClick={() => setType(ct.value)}
+                onClick={() => setType(ct)}
                 className={cn(
                   "rounded-lg border p-3 text-left transition-[border-color,background-color,box-shadow]",
-                  type === ct.value
+                  type === ct
                     ? "border-foreground bg-card shadow-[0_0_0_1px_var(--foreground)]"
                     : "border-border bg-card hover:border-border-strong",
                 )}
               >
-                <p className="text-sm font-medium">{t(`types.${ct.value}`)}</p>
+                <p className="text-sm font-medium">{t(`types.${ct}`)}</p>
                 <p className="text-xs text-muted-foreground">
-                  {t(`typeDesc.${ct.value}`)}
+                  {t(`typeDesc.${ct}`)}
                 </p>
               </button>
             ))}

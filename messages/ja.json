@@ -1,6 +1,5 @@
 {
   "brand": {
-    "name": "BU Build",
     "universityName": "バンコク大学",
     "manifestDescription": "バンコク大学の学生がいま取り組んでいることを見せ、仲間を見つけるプラットフォーム",
     "ogTitle": "ボードに貼って、仲間を見つけよう",
@@ -11,12 +10,9 @@
     "guestBody": "BU メールでサインインすると、投稿やチーム参加、メッセージができます。"
   },
   "common": {
-    "search": "検索",
     "searchPlaceholder": "ボード・人・タグを検索",
-    "create": "作成",
     "post": "投稿",
     "cancel": "キャンセル",
-    "save": "保存",
     "saveChanges": "変更を保存",
     "delete": "削除",
     "edit": "編集",
@@ -25,16 +21,11 @@
     "loadMore": "もっと見る",
     "tryAgain": "再試行",
     "back": "戻る",
-    "next": "次へ",
     "continue": "続ける",
-    "done": "完了",
-    "submit": "送信",
-    "send": "送信",
     "close": "閉じる",
     "signIn": "ログイン",
     "signOut": "ログアウト",
     "language": "言語",
-    "theme": "テーマ",
     "optional": "任意",
     "photo": "写真",
     "banner": "バナー",
@@ -65,9 +56,6 @@
     }
   },
   "theme": {
-    "light": "ライト",
-    "dark": "ダーク",
-    "system": "システム",
     "toggle": "テーマを切り替え"
   },
   "categories": {
@@ -104,7 +92,6 @@
     "codeLabel": "確認コード",
     "verify": "確認して続行",
     "verifying": "確認中",
-    "resend": "コードを再送信",
     "useAnotherEmail": "別のメールを使う",
     "panelTitle": "ボードに貼って、仲間を見つけよう",
     "panelBody": "サークル、スタートアップ、ハッカソンのチームがまだ足りない役割を掲載。できる学生が参加をリクエストします。",
@@ -143,7 +130,6 @@
     "codeSentToRich": "<b>{email}</b> に送信した 6 桁のコードを入力してください。有効期限は 10 分です。"
   },
   "feed": {
-    "title": "フィード",
     "subtitleGuest": "学生がいま何をしているかを見る。",
     "sort": {
       "trending": "話題",
@@ -163,13 +149,9 @@
   },
   "discover": {
     "title": "発見",
-    "subtitle": "カテゴリを選ぶか、すべてを見る。",
-    "byCategory": "カテゴリで探す",
     "suggestedForYou": "あなたへのおすすめ",
     "featuredThisWeek": "今週の注目",
-    "tip": "ヒント",
     "tipBody": "プロフィールにスキルを追加すると、チームを集めている人に見つかりやすくなります。",
-    "projectCount": "{count, plural, =0 {投稿はまだありません} other {# 件の投稿}}",
     "openPeopleTitle": "コラボ募集中",
     "seeAll": "すべて見る",
     "railCtaTitle": "チームから見つけてもらう",
@@ -182,21 +164,15 @@
   "project": {
     "lookingFor": "募集中",
     "stamps": {
-      "justPosted": "投稿したて",
       "trending": "学内で話題"
     },
-    "stage": "ステージ",
-    "category": "カテゴリ",
-    "tags": "タグ",
     "interested": "興味あり",
     "comments": "コメント",
-    "requests": "リクエスト",
     "about": "概要",
     "openRoles": "募集中の役割",
     "roleFilled": "充足",
     "related": "似ている投稿",
     "share": "共有",
-    "report": "報告",
     "views": "{count, plural, other {# 回表示}}",
     "preferredContact": "希望の連絡方法",
     "collabType": "協働",
@@ -241,7 +217,6 @@
     "signInHint": "BU のメールでサインインすると、参加リクエストやメッセージが送れます。",
     "requestPendingHint": "リクエストはオーナーに届いています。返信があると通知とチャットが届きます。",
     "acceptedHint": "チームのメンバーです。",
-    "openChat": "チャットを開く",
     "gallery": "ギャラリー"
   },
   "projectForm": {
@@ -288,7 +263,6 @@
     "interestedActive": "興味あり",
     "join": "参加する",
     "collaborate": "協力する",
-    "message": "メッセージ",
     "requestTitle": "リクエストを送る",
     "requestSubtitle": "自己紹介と、どう手伝いたいかを伝えましょう。",
     "messageLabel": "メッセージ",
@@ -354,7 +328,6 @@
   },
   "myProjects": {
     "title": "自分の投稿",
-    "subtitle": "閲覧数、興味、リクエストを確認できます。",
     "newProject": "新規投稿",
     "empty": "まだボードに何も貼っていません。",
     "emptyCta": "最初の1件を貼る",
@@ -380,7 +353,6 @@
   "profile": {
     "projects": "投稿",
     "about": "概要",
-    "skills": "スキル",
     "interests": "興味",
     "collaborations": "コラボ",
     "editProfile": "プロフィールを編集",
@@ -462,7 +434,6 @@
   },
   "settings": {
     "title": "設定",
-    "subtitle": "プロフィール、チームからの見つけられ方、通知。",
     "profileSection": "プロフィール",
     "saved": "保存しました",
     "major": "専攻",
@@ -509,14 +480,12 @@
     "message": "メッセージ",
     "conversation": "会話",
     "sayHi": "まだメッセージがありません。挨拶しましょう。",
-    "selectConversation": "会話を選択",
-    "you": "あなた"
+    "selectConversation": "会話を選択"
   },
   "notifications": {
     "title": "通知",
     "empty": "すべて確認済みです。",
     "markAllRead": "すべて既読にする",
-    "subtitle": "リクエスト、返信、投稿へのアクティビティ。",
     "emptyBody": "参加リクエストや返信があるとここに表示されます。",
     "today": "今日",
     "earlier": "それ以前",
@@ -549,8 +518,6 @@
     "placeholder": "ボード・人・タグを検索",
     "projects": "投稿",
     "people": "人",
-    "tags": "タグ",
-    "spaces": "スペース",
     "noResults": "結果が見つかりません。",
     "noResultsBody": "別のキーワードを試してください。",
     "tagsAndSpaces": "タグとスペース"
@@ -579,11 +546,8 @@
     "byCategory": "カテゴリ別プロジェクト",
     "noProjects": "まだプロジェクトがありません。",
     "report": {
-      "reason": "理由",
-      "status": "ステータス",
       "target": "対象",
       "reporter": "報告者",
-      "date": "日付",
       "resolve": "解決",
       "dismiss": "却下",
       "removeContent": "コンテンツを削除",
@@ -693,7 +657,6 @@
       "name": "ユーザー",
       "role": "役割",
       "status": "ステータス",
-      "joined": "参加",
       "searchPlaceholder": "ユーザーを検索",
       "roleAdmin": "管理者",
       "roleModerator": "モデレーター",
@@ -705,7 +668,6 @@
       "revokeSessions": "セッションを無効化"
     },
     "log": {
-      "title": "モデレーション履歴",
       "empty": "まだモデレーション操作がありません。",
       "unknownModerator": "モデレーター",
       "actions": {

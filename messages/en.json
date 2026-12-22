@@ -1,6 +1,5 @@
 {
   "brand": {
-    "name": "BU Build",
     "universityName": "Bangkok University",
     "manifestDescription": "Where Bangkok University students building something finally get seen.",
     "ogTitle": "Post to the board. Find your people.",
@@ -11,12 +10,9 @@
     "guestBody": "Sign in with your BU email to post, join teams and message people."
   },
   "common": {
-    "search": "Search",
     "searchPlaceholder": "Search the board, people, tags",
-    "create": "Create",
     "post": "Post",
     "cancel": "Cancel",
-    "save": "Save",
     "saveChanges": "Save changes",
     "delete": "Delete",
     "edit": "Edit",
@@ -25,16 +21,11 @@
     "loadMore": "Load more",
     "tryAgain": "Try again",
     "back": "Back",
-    "next": "Next",
     "continue": "Continue",
-    "done": "Done",
-    "submit": "Submit",
-    "send": "Send",
     "close": "Close",
     "signIn": "Sign in",
     "signOut": "Sign out",
     "language": "Language",
-    "theme": "Theme",
     "optional": "optional",
     "photo": "Photo",
     "banner": "Banner",
@@ -65,9 +56,6 @@
     }
   },
   "theme": {
-    "light": "Light",
-    "dark": "Dark",
-    "system": "System",
     "toggle": "Toggle theme"
   },
   "categories": {
@@ -104,7 +92,6 @@
     "codeLabel": "Verification code",
     "verify": "Verify and continue",
     "verifying": "Verifying",
-    "resend": "Resend code",
     "useAnotherEmail": "Use another email",
     "panelTitle": "Post to the board. Find your people.",
     "panelBody": "Clubs, startups and hackathon teams post the roles they still need. Students who can fill them ask to join.",
@@ -143,7 +130,6 @@
     "codeSentToRich": "Enter the 6-digit code we sent to <b>{email}</b>. It expires in 10 minutes."
   },
   "feed": {
-    "title": "Feed",
     "subtitleGuest": "See what students are up to.",
     "sort": {
       "trending": "Trending",
@@ -163,13 +149,9 @@
   },
   "discover": {
     "title": "Discover",
-    "subtitle": "Pick a category or browse everything.",
-    "byCategory": "Browse by category",
     "suggestedForYou": "Suggested for you",
     "featuredThisWeek": "Featured this week",
-    "tip": "Tip",
     "tipBody": "Add skills to your profile so people can find you when they need a teammate.",
-    "projectCount": "{count, plural, =0 {No posts} one {# post} other {# posts}}",
     "openPeopleTitle": "Open to collaborate",
     "seeAll": "See all",
     "railCtaTitle": "Get matched to teams",
@@ -182,21 +164,15 @@
   "project": {
     "lookingFor": "Looking for",
     "stamps": {
-      "justPosted": "Just posted",
       "trending": "Hot on campus"
     },
-    "stage": "Stage",
-    "category": "Category",
-    "tags": "Tags",
     "interested": "Interested",
     "comments": "Comments",
-    "requests": "Requests",
     "about": "About",
     "openRoles": "Open roles",
     "roleFilled": "Filled",
     "related": "More like this",
     "share": "Share",
-    "report": "Report",
     "views": "{count, plural, one {# view} other {# views}}",
     "preferredContact": "Preferred contact",
     "collabType": "Collaboration",
@@ -241,7 +217,6 @@
     "signInHint": "Sign in with your BU email to request a spot or message the owner.",
     "requestPendingHint": "Your request is with the owner. You'll get a notification and a chat when they reply.",
     "acceptedHint": "You're on the team.",
-    "openChat": "Open chat",
     "gallery": "Gallery"
   },
   "projectForm": {
@@ -288,7 +263,6 @@
     "interestedActive": "Interested",
     "join": "Join",
     "collaborate": "Collaborate",
-    "message": "Message",
     "requestTitle": "Send a request",
     "requestSubtitle": "Introduce yourself and how you would like to help.",
     "messageLabel": "Message",
@@ -354,7 +328,6 @@
   },
   "myProjects": {
     "title": "My posts",
-    "subtitle": "Track views, interest, and requests on what you post.",
     "newProject": "New post",
     "empty": "You have not posted to the board yet.",
     "emptyCta": "Post your first one",
@@ -380,7 +353,6 @@
   "profile": {
     "projects": "Posted",
     "about": "About",
-    "skills": "Skills",
     "interests": "Interests",
     "collaborations": "Collaborations",
     "editProfile": "Edit profile",
@@ -462,7 +434,6 @@
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Your profile, how teams find you, and notifications.",
     "profileSection": "Profile",
     "saved": "Saved",
     "major": "Major",
@@ -509,14 +480,12 @@
     "emptyBody": "Message someone from their profile or a post.",
     "placeholder": "Write a message",
     "send": "Send",
-    "selectConversation": "Select a conversation",
-    "you": "You"
+    "selectConversation": "Select a conversation"
   },
   "notifications": {
     "title": "Notifications",
     "empty": "You're all caught up.",
     "markAllRead": "Mark all as read",
-    "subtitle": "Requests, replies and activity on your posts.",
     "emptyBody": "When someone asks to join or replies to you, it shows up here.",
     "today": "Today",
     "earlier": "Earlier",
@@ -549,8 +518,6 @@
     "placeholder": "Search the board, people, tags",
     "projects": "Posts",
     "people": "People",
-    "tags": "Tags",
-    "spaces": "Spaces",
     "noResults": "No results found.",
     "noResultsBody": "Try a different keyword.",
     "tagsAndSpaces": "Tags and spaces"
@@ -580,11 +547,8 @@
     "byCategory": "Projects by category",
     "noProjects": "No projects yet.",
     "report": {
-      "reason": "Reason",
-      "status": "Status",
       "target": "Target",
       "reporter": "Reporter",
-      "date": "Date",
       "resolve": "Resolve",
       "dismiss": "Dismiss",
       "removeContent": "Remove content",
@@ -694,7 +658,6 @@
       "name": "User",
       "role": "Role",
       "status": "Status",
-      "joined": "Joined",
       "searchPlaceholder": "Search users",
       "roleAdmin": "Admin",
       "roleModerator": "Moderator",
@@ -706,7 +669,6 @@
       "revokeSessions": "Revoke sessions"
     },
     "log": {
-      "title": "Moderation log",
       "empty": "No moderation actions yet.",
       "unknownModerator": "Moderator",
       "actions": {

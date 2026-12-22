@@ -27,10 +27,7 @@ export async function getValidationMsg(): Promise<ValidationMsg> {
 }
 
 /** Resolve a translated action error message. */
-export async function actionError(
-  key: string,
-  values?: Record<string, string | number>,
-): Promise<string> {
+export async function actionError(key: string): Promise<string> {
   const t = await getTranslations("errors.action");
-  return t(key as "notFound", values);
+  return t(key as "notFound");
 }

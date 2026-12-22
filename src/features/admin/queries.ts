@@ -100,10 +100,10 @@ export async function getCollabRequestsForAdmin(status?: string) {
   });
 }
 
-export async function getAuditLogs(limit = 100) {
+export async function getAuditLogs() {
   return db.auditLog.findMany({
     orderBy: { createdAt: "desc" },
-    take: limit,
+    take: 100,
     include: { user: { include: { profile: true } } },
   });
 }

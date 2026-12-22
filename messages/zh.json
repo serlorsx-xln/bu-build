@@ -1,6 +1,5 @@
 {
   "brand": {
-    "name": "BU Build",
     "universityName": "曼谷大学",
     "manifestDescription": "曼谷大学学生展示正在做的事、寻找队友的协作平台",
     "ogTitle": "贴到看板，找到队友",
@@ -11,12 +10,9 @@
     "guestBody": "使用 BU 邮箱登录即可发布、加入团队并发送消息。"
   },
   "common": {
-    "search": "搜索",
     "searchPlaceholder": "搜索看板、人或标签",
-    "create": "创建",
     "post": "发布",
     "cancel": "取消",
-    "save": "保存",
     "saveChanges": "保存更改",
     "delete": "删除",
     "edit": "编辑",
@@ -25,16 +21,11 @@
     "loadMore": "加载更多",
     "tryAgain": "重试",
     "back": "返回",
-    "next": "下一步",
     "continue": "继续",
-    "done": "完成",
-    "submit": "提交",
-    "send": "发送",
     "close": "关闭",
     "signIn": "登录",
     "signOut": "退出登录",
     "language": "语言",
-    "theme": "主题",
     "optional": "可选",
     "photo": "照片",
     "banner": "横幅",
@@ -65,9 +56,6 @@
     }
   },
   "theme": {
-    "light": "浅色",
-    "dark": "深色",
-    "system": "跟随系统",
     "toggle": "切换主题"
   },
   "categories": {
@@ -104,7 +92,6 @@
     "codeLabel": "验证码",
     "verify": "验证并继续",
     "verifying": "验证中",
-    "resend": "重新发送验证码",
     "useAnotherEmail": "使用其他邮箱",
     "panelTitle": "贴到看板，找到队友",
     "panelBody": "社团、创业项目和黑客松团队在这里发布仍需的角色，能胜任的同学直接申请加入。",
@@ -143,7 +130,6 @@
     "codeSentToRich": "输入我们发送到 <b>{email}</b> 的 6 位验证码，10 分钟内有效。"
   },
   "feed": {
-    "title": "动态",
     "subtitleGuest": "看看同学们在做什么。",
     "sort": {
       "trending": "热门",
@@ -163,13 +149,9 @@
   },
   "discover": {
     "title": "发现",
-    "subtitle": "选择分类，或浏览全部。",
-    "byCategory": "按分类浏览",
     "suggestedForYou": "为你推荐",
     "featuredThisWeek": "本周精选",
-    "tip": "提示",
     "tipBody": "在个人资料中添加技能，让正在找队友的人找到你。",
-    "projectCount": "{count, plural, =0 {还没有帖子} other {# 条帖子}}",
     "openPeopleTitle": "乐意合作",
     "seeAll": "查看全部",
     "railCtaTitle": "让团队找到你",
@@ -182,21 +164,15 @@
   "project": {
     "lookingFor": "正在寻找",
     "stamps": {
-      "justPosted": "刚发布",
       "trending": "校园热门"
     },
-    "stage": "阶段",
-    "category": "分类",
-    "tags": "标签",
     "interested": "感兴趣",
     "comments": "评论",
-    "requests": "请求",
     "about": "关于",
     "openRoles": "开放职位",
     "roleFilled": "已满",
     "related": "类似的内容",
     "share": "分享",
-    "report": "举报",
     "views": "{count, plural, other {# 次浏览}}",
     "preferredContact": "首选联系方式",
     "collabType": "合作方式",
@@ -241,7 +217,6 @@
     "signInHint": "使用 BU 邮箱登录后即可申请加入或联系负责人。",
     "requestPendingHint": "你的申请已送达负责人，对方回复后你会收到通知和聊天。",
     "acceptedHint": "你已是团队成员。",
-    "openChat": "打开聊天",
     "gallery": "图集"
   },
   "projectForm": {
@@ -288,7 +263,6 @@
     "interestedActive": "已感兴趣",
     "join": "加入",
     "collaborate": "合作",
-    "message": "发消息",
     "requestTitle": "发送请求",
     "requestSubtitle": "介绍你自己以及你想如何帮忙。",
     "messageLabel": "消息",
@@ -354,7 +328,6 @@
   },
   "myProjects": {
     "title": "我贴的",
-    "subtitle": "查看浏览、兴趣和请求。",
     "newProject": "新帖子",
     "empty": "你还没有在看板上贴过东西。",
     "emptyCta": "贴第一条",
@@ -380,7 +353,6 @@
   "profile": {
     "projects": "已发布",
     "about": "关于",
-    "skills": "技能",
     "interests": "兴趣",
     "collaborations": "合作",
     "editProfile": "编辑资料",
@@ -462,7 +434,6 @@
   },
   "settings": {
     "title": "设置",
-    "subtitle": "你的资料、团队如何找到你，以及通知。",
     "profileSection": "资料",
     "saved": "已保存",
     "major": "专业",
@@ -509,14 +480,12 @@
     "message": "发消息",
     "conversation": "会话",
     "sayHi": "还没有消息，打个招呼吧。",
-    "selectConversation": "选择一段会话",
-    "you": "你"
+    "selectConversation": "选择一段会话"
   },
   "notifications": {
     "title": "通知",
     "empty": "你已全部查看完毕。",
     "markAllRead": "全部标为已读",
-    "subtitle": "申请、回复以及你帖子的动态。",
     "emptyBody": "有人申请加入或回复你时，会显示在这里。",
     "today": "今天",
     "earlier": "更早",
@@ -549,8 +518,6 @@
     "placeholder": "搜索看板、人或标签",
     "projects": "帖子",
     "people": "人",
-    "tags": "标签",
-    "spaces": "空间",
     "noResults": "未找到结果。",
     "noResultsBody": "试试其他关键词。",
     "tagsAndSpaces": "标签与空间"
@@ -579,11 +546,8 @@
     "byCategory": "按分类的项目",
     "noProjects": "还没有项目。",
     "report": {
-      "reason": "原因",
-      "status": "状态",
       "target": "对象",
       "reporter": "举报人",
-      "date": "日期",
       "resolve": "解决",
       "dismiss": "驳回",
       "removeContent": "移除内容",
@@ -693,7 +657,6 @@
       "name": "用户",
       "role": "角色",
       "status": "状态",
-      "joined": "加入",
       "searchPlaceholder": "搜索用户",
       "roleAdmin": "管理员",
       "roleModerator": "审核员",
@@ -705,7 +668,6 @@
       "revokeSessions": "撤销会话"
     },
     "log": {
-      "title": "审核日志",
       "empty": "还没有审核操作。",
       "unknownModerator": "管理员",
       "actions": {

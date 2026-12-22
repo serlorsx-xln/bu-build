@@ -204,14 +204,14 @@ export function ProjectForm({ spaces = [], defaultSpaceId, projectId, initial }:
             className="flex flex-wrap gap-2"
           >
             {PROJECT_STAGES.map((st) => {
-              const on = form.stage === st.value;
+              const on = form.stage === st;
               return (
                 <button
-                  key={st.value}
+                  key={st}
                   type="button"
                   role="radio"
                   aria-checked={on}
-                  onClick={() => set("stage", st.value)}
+                  onClick={() => set("stage", st)}
                   className={cn(
                     "h-9 rounded-full border px-4 text-[0.8125rem] font-medium transition-colors",
                     on
@@ -219,7 +219,7 @@ export function ProjectForm({ spaces = [], defaultSpaceId, projectId, initial }:
                       : "border-border bg-card text-foreground/80 hover:border-border-strong hover:text-foreground",
                   )}
                 >
-                  {tp(`stages.${st.value}`)}
+                  {tp(`stages.${st}`)}
                 </button>
               );
             })}
@@ -305,7 +305,7 @@ export function ProjectForm({ spaces = [], defaultSpaceId, projectId, initial }:
                 {m.type === "VIDEO" ? (
                   <video src={m.url} className="size-full object-cover" />
                 ) : (
-                  <AppImage src={m.url} alt="" fill className="object-cover" sizes="96px" />
+                  <AppImage src={m.url} alt="" fill className="object-cover" />
                 )}
                 <button
                   type="button"

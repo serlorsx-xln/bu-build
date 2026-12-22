@@ -83,7 +83,7 @@ export function ProjectCover({
       className,
     );
     const media = coverImageUrl ? (
-      <AppImage src={coverImageUrl} alt="" fill className="object-cover" sizes="64px" />
+      <AppImage src={coverImageUrl} alt="" fill className="object-cover" />
     ) : (
       <PosterCover categorySlug={categorySlug} size="thumb" />
     );
@@ -114,7 +114,6 @@ export function ProjectCover({
           alt=""
           fill
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025]"
-          sizes="(max-width: 768px) 100vw, 480px"
         />
       ) : (
         <PosterCover

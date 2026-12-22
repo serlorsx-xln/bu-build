@@ -39,11 +39,11 @@ export function profileLinkHref(kind: string, value: string): string | null {
   return base ? `${base}${value}` : null;
 }
 
-export function socialLinkField(v: ValidationMsg, max = 120) {
+export function socialLinkField(v: ValidationMsg) {
   return z
     .string()
     .trim()
-    .max(max)
+    .max(120)
     .optional()
     .or(z.literal(""))
     .refine(

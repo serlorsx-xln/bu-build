@@ -10,11 +10,11 @@ export async function getUnreadNotificationCount(
   });
 }
 
-export async function getNotifications(userId: string, take = 40) {
+export async function getNotifications(userId: string) {
   return db.notification.findMany({
     where: { recipientId: userId },
     orderBy: { createdAt: "desc" },
-    take,
+    take: 40,
     include: {
       actor: { select: publicUserSelect },
     },

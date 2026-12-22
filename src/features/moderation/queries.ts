@@ -55,9 +55,8 @@ export async function getCategoryDistribution() {
     .sort((a, b) => b.count - a.count);
 }
 
-export async function getReports(status?: "OPEN" | "REVIEWING" | "RESOLVED" | "DISMISSED") {
+export async function getReports() {
   return db.report.findMany({
-    where: status ? { status } : {},
     orderBy: { createdAt: "desc" },
     take: 100,
     include: { reporter: { include: { profile: true } } },
