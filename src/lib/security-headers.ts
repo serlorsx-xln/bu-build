@@ -10,7 +10,8 @@ export const SECURITY_HEADERS: Record<string, string> = {
 export function cspHeader(isProd: boolean): string {
   const directives = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    // Cloudflare injects its Web Analytics beacon on the public domain.
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",

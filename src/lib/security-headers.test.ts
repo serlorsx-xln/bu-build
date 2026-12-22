@@ -14,6 +14,15 @@ describe("security-headers", () => {
     expect(prod).toContain("upgrade-insecure-requests");
   });
 
+  it("allows only the Cloudflare analytics beacon as an external script", () => {
+    const script = cspHeader(true)
+      .split("; ")
+      .find((d) => d.startsWith("script-src "));
+    expect(script).toBe(
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com",
+    );
+  });
+
   it("omits upgrade-insecure-requests in dev CSP", () => {
     const dev = cspHeader(false);
     expect(dev).not.toContain("upgrade-insecure-requests");
