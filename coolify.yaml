@@ -5,7 +5,7 @@ metadata:
   displayName: BU Build
 spec:
   runtime: docker
-  server: little
+  server: main
   services:
     - name: web
       type: web

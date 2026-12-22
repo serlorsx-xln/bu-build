@@ -1,6 +1,8 @@
 # Deploy BU Build บน VPS (Bangkok University)
 
-คู่มือ deploy production สำหรับ pilot บน VPS ของ BU พร้อม Resend subdomain และ Cloudflare R2
+คู่มือ deploy บน VPS ของ BU พร้อม Resend subdomain และ Cloudflare R2
+
+> Production ปัจจุบันรันบน Coolify ผ่าน `docker-compose.coolify.yml` (ดูหัวข้อ Deployment ใน [README](../README.md)) เอกสารนี้เป็นทางเลือกสำหรับเครื่อง VPS เปล่า
 
 ## สิ่งที่ต้องมีก่อนเริ่ม
 
@@ -148,19 +150,17 @@ Manual checklist:
 - โพสต์โปรเจกต์ → ระบบ **แจ้งเตือนคนที่ match** อัตโนมัติ (skills/interests/tags)
 - Author ดู stats ที่ `/my-projects` (views, interested, requests)
 - Optional: cron digest `pnpm digest:send` (users เปิดใน Settings)
-- **i18n:** ครบ en / th / zh / ja ทั้งไฟล์ (677 leaf keys) — ตรวจด้วย `pnpm i18n:check`
+- **i18n:** ครบ en / th / zh / ja ทั้งไฟล์ ตรวจด้วย `pnpm i18n:check`
 - **ProjectCard interest:** toggle bookmark ทุก list (feed, discover, featured, search, profile, related) พร้อม optimistic count
 
-### Pre-release verify (local / CI)
+### Pre-release verify
 
 ```bash
-pnpm typecheck && pnpm test && pnpm i18n:check && pnpm build && pnpm test:e2e
+pnpm check && pnpm build && pnpm test:e2e
 ```
 
-- Unit tests: 23+ (รวม `notify-matches.test.ts`)
-- i18n: `pnpm i18n:check` — th/zh/ja ต้อง match en 100%
-- E2E: 9 tests (auth, project + shared, admin feature/pin, interest toggle, smoke)
-- หลัง deploy: `pnpm exec prisma migrate deploy` + `tsx prisma/apply-sql.ts`
+- `pnpm check` รวม typecheck, lint, unit test, i18n และ dead code
+- หลัง deploy: `pnpm db:migrate:deploy` (migrate + SQL)
 
 ```bash
 # cron ตัวอย่าง — digest รายวัน 08:00
@@ -231,17 +231,15 @@ Rate limit (OTP, posting, DM) ใช้ Postgres ได้ — แต่ถ้�
 
 ---
 
-## Testing (local / CI)
+## Testing
 
 | คำสั่ง | หน้าที่ |
 |--------|--------|
 | `pnpm test` | Unit tests (Vitest) |
 | `pnpm test:e2e` | E2E (Playwright) — ต้องมี Postgres |
-| `pnpm typecheck && pnpm build` | ก่อน deploy |
+| `pnpm check && pnpm build` | ก่อน deploy |
 
 E2E ใช้ `E2E_TEST_MODE=true` + OTP คงที่ `123456` (localhost เท่านั้น — ห้ามเปิดบน production)
-
-CI รัน E2E อัตโนมัติบน GitHub Actions (Postgres service + Playwright)
 
 ---
 

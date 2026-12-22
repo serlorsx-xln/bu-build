@@ -4,7 +4,7 @@
 
 A premium, collaboration-first community platform for students who are making things — startups, apps, films, music, businesses, and ideas. **Not** another social network: there are no follower counts, no vanity likes, and no popularity rankings. The product is built around discovery, teammate matching, and meaningful collaboration.
 
-Only verified `@bu.ac.th` students can post, comment, DM, and collaborate. Anyone can browse.
+Only students with a verified Bangkok University email (`@bu.ac.th` or `@bumail.net`) can post, comment, DM, and collaborate. Anyone can browse.
 
 ---
 
@@ -34,13 +34,14 @@ Only verified `@bu.ac.th` students can post, comment, DM, and collaborate. Anyon
 | Framework    | Next.js 15 (App Router), React 19, TypeScript                         |
 | Styling      | Tailwind CSS v4, shadcn/ui-style components, Framer Motion            |
 | Data         | PostgreSQL + Prisma ORM                                               |
-| Auth         | Lucia-pattern sessions (`@oslojs/*`) + email OTP, `@bu.ac.th`-only    |
+| Auth         | Lucia-pattern sessions (`@oslojs/*`) + email OTP, BU email domains only |
 | Email        | Resend (falls back to console logging in dev)                        |
 | Realtime     | Postgres `LISTEN/NOTIFY` → SSE (`/api/realtime`) + polling fallback   |
 | Storage      | Pluggable: local disk (dev) / Cloudflare R2 (prod)                   |
 | Search       | Postgres full-text (`tsvector`) + `pg_trgm` fuzzy                    |
 | State        | TanStack Query (server cache) + Zustand (UI) + `next-themes`         |
 | Validation   | Zod                                                                   |
+| Languages    | English, Thai, Chinese, Japanese (`next-intl`, `messages/*.json`)     |
 
 > **Note on Lucia:** the `lucia` npm package was deprecated in favour of "own your auth" patterns. We implement the exact same session model directly (random token → SHA-256 session id, sliding expiry, httpOnly cookie) using the maintained `@oslojs/crypto` and `@oslojs/encoding` packages. See [`src/lib/auth/session.ts`](src/lib/auth/session.ts).
 
@@ -63,24 +64,30 @@ Browser ──RSC + Server Actions──► Next.js ──► Prisma ──► P
 ```
 prisma/
   schema.prisma        # full schema (users, projects, collab, spaces, DMs, moderation…)
-  sql/setup.sql        # FTS vector, pg_trgm indexes, NOTIFY triggers (run after db push)
-  seed.ts              # categories, tags, admin, demo students & projects
+  migrations/          # applied with prisma migrate deploy
+  sql/setup.sql        # FTS vector, pg_trgm indexes, NOTIFY triggers (run after migrations)
+  seed.ts              # categories, tags, optional admin, optional demo data
+messages/              # UI copy: en, th, zh, ja (keys must match, see pnpm i18n:check)
 src/
   app/
-    (marketing)/       # public landing
-    (auth)/            # login / verify / suspended
+    (auth)/            # sign in (/), /login, /suspended
     (app)/             # authenticated + public-browse shell
-      feed, discover, projects/[slug], new, u/[username], me,
-      spaces, messages, notifications, requests, search, settings,
-      admin/ (overview, reports, users, moderation)
-    api/               # realtime (SSE), upload, feed
+      feed, discover, people, projects/[slug], new, my-projects,
+      u/[username], me, spaces, messages, notifications, requests,
+      search, settings,
+      admin/ (overview, reports, users, projects, comments, requests,
+              spaces, taxonomy, moderation, audit)
+    api/               # realtime (SSE), upload, feed, badges, health
     onboarding/        # first-run profile flow
   components/          # shared UI (ui/ primitives, app-shell, command palette…)
-  features/            # feature modules: each has actions.ts, queries.ts, schema.ts, components/
-    auth, profile, projects, collaboration, discovery, spaces,
-    messaging, notifications, search, moderation, marketing
+  features/            # feature modules: actions, queries, schemas and components
+    admin, auth, collaboration, discovery, messaging, moderation,
+    notifications, people, profile, projects, search, spaces
+  i18n/                # next-intl setup and translated server messages
   lib/                 # db, auth, email, storage, realtime, ratelimit, sanitize, utils
   stores/              # Zustand UI stores
+e2e/                   # Playwright specs
+deploy/                # Dockerfile, entrypoint and the VPS kit
 ```
 
 Each feature module owns its server actions, queries, Zod schemas and components — making it easy to extract into packages later.
@@ -107,22 +114,29 @@ pnpm db:setup
 pnpm dev
 ```
 
-Open http://localhost:3000. To sign in during development, enter any `@bu.ac.th` email — the OTP code is printed to the server console (because `DEV_LOG_OTP=true`). The seeded admin is `admin@bu.ac.th`.
+Open http://localhost:3000. To sign in during development, enter any `@bu.ac.th` or `@bumail.net` email. The OTP code is printed to the server console because `DEV_LOG_OTP=true`. The address in `SEED_ADMIN_EMAIL` becomes the admin when the seed runs.
 
 ### Useful scripts
 
-| Script                  | Purpose                                              |
-| ----------------------- | ---------------------------------------------------- |
-| `pnpm dev`              | Dev server                                           |
-| `pnpm build` / `start`  | Production build / serve                             |
-| `pnpm typecheck`        | `tsc --noEmit`                                       |
-| `pnpm lint`             | ESLint                                               |
-| `pnpm db:push`          | Push Prisma schema to the database                   |
-| `pnpm db:sql`           | Apply `prisma/sql/setup.sql` (FTS + triggers)        |
-| `pnpm db:seed`          | Seed demo data                                       |
-| `pnpm db:setup`         | push + sql + seed (one shot)                         |
-| `pnpm db:studio`        | Prisma Studio                                        |
-| `pnpm realtime:worker`  | Standalone LISTEN worker (for persistent hosts)      |
+| Script                  | Purpose                                                |
+| ----------------------- | ------------------------------------------------------ |
+| `pnpm dev`              | Dev server                                             |
+| `pnpm build` / `start`  | Production build / serve                               |
+| `pnpm check`            | Typecheck, lint, unit tests, i18n parity and dead code |
+| `pnpm typecheck`        | `tsc --noEmit`                                         |
+| `pnpm lint`             | ESLint, zero warnings allowed                          |
+| `pnpm test`             | Unit tests (Vitest)                                    |
+| `pnpm test:e2e`         | End-to-end tests (Playwright, needs Postgres)          |
+| `pnpm i18n:check`       | All locales have the same keys as English              |
+| `pnpm knip`             | Unused files, exports and dependencies                 |
+| `pnpm db:setup`         | migrate deploy + sql + seed (one shot)                 |
+| `pnpm db:migrate`       | Create and apply a migration in development            |
+| `pnpm db:sql`           | Apply `prisma/sql/setup.sql` (FTS + triggers)          |
+| `pnpm db:seed`          | Seed demo data                                         |
+| `pnpm db:seed:prod`     | Seed without demo data                                 |
+| `pnpm db:studio`        | Prisma Studio                                          |
+| `pnpm digest:send`      | Email the daily digest to people who opted in          |
+| `pnpm realtime:worker`  | Standalone LISTEN worker (for persistent hosts)        |
 
 ---
 
@@ -131,23 +145,26 @@ Open http://localhost:3000. To sign in during development, enter any `@bu.ac.th`
 See [`.env.example`](.env.example). Key ones:
 
 - `DATABASE_URL` / `DIRECT_DATABASE_URL` — pooled and direct Postgres URLs. The direct URL is used by the realtime LISTEN connection and `db:sql`.
-- `ALLOWED_EMAIL_DOMAIN` — defaults to `bu.ac.th`. Rename here to re-target another university.
+- `NEXT_PUBLIC_APP_URL`: the app's URL. `PUBLIC_SITE_URL` is an optional server-only override for metadata, sitemap and email links.
+- `ALLOWED_EMAIL_DOMAIN`: comma-separated, defaults to `bu.ac.th,bumail.net`.
 - `AUTH_SECRET` — used to hash OTP codes (`openssl rand -hex 32`).
 - `RESEND_API_KEY` + `EMAIL_FROM` — production email. Leave blank in dev (`DEV_LOG_OTP=true`).
 - `STORAGE_DRIVER` — `disk` or `r2`, plus the `R2_*` values for production.
+- `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`: optional Redis rate limiting. Without them Postgres is used.
 - `SEED_ADMIN_EMAIL`: the email that gets the ADMIN role. Optional; when unset no one is promoted.
+- `SEED_DEMO`: `true` seeds demo students and projects, `false` seeds only categories and tags.
 
 ---
 
 ## Database setup
 
-The Prisma schema is the source of truth. A small amount of Postgres-specific SQL lives in [`prisma/sql/setup.sql`](prisma/sql/setup.sql) and **must be applied after `prisma db push`**:
+The Prisma schema is the source of truth. A small amount of Postgres-specific SQL lives in [`prisma/sql/setup.sql`](prisma/sql/setup.sql) and **must be applied after the migrations**:
 
 - `pg_trgm` extension + trigram GIN indexes on project titles, profile name/username, tags
 - a generated `searchVector tsvector` column on `Project` + a GIN index
 - `LISTEN/NOTIFY` trigger functions for `Notification` and `Message` inserts (these power realtime)
 
-`pnpm db:setup` runs push → SQL → seed in order. The SQL is idempotent.
+`pnpm db:setup` runs migrations → SQL → seed in order. The SQL is idempotent.
 
 ---
 
@@ -172,7 +189,7 @@ Uploads go through [`/api/upload`](src/app/api/upload/route.ts), which enforces 
 
 ## Authentication flow
 
-1. `/login` → enter `@bu.ac.th` email. Server validates the domain, rate-limits per IP + email, generates a 6-digit OTP (stored hashed), and emails it via Resend.
+1. `/login` → enter a BU email. Server validates the domain, rate-limits per IP + email, generates a 6-digit OTP (stored hashed), and emails it via Resend.
 2. Enter the code → verified against the hash with expiry + attempt limits. A `STUDENT` user is created/verified, a Lucia-pattern session cookie is set.
 3. New users complete a 3-step onboarding (`/onboarding`) to create their profile.
 4. Guests can browse public pages; all write actions call `requireVerifiedStudent()`. Admin routes use `pageRequireRole("MODERATOR")`. Suspended/banned users are bounced to `/suspended` and their sessions are revoked.
@@ -183,22 +200,22 @@ Roles: `ADMIN` > `MODERATOR` > `STUDENT` > `GUEST`.
 
 ## Design system
 
-CSS-variable tokens in [`src/app/globals.css`](src/app/globals.css) (OKLCH color system, light/dark, spacing/radius/shadow scales, glass + gradient utilities, shimmer skeletons). Motion variants in [`src/lib/motion.ts`](src/lib/motion.ts). shadcn-style primitives in `src/components/ui`. Dark/light via `next-themes`. Includes a `⌘K` command palette, keyboard shortcuts (`N` to post, `/` to search), optimistic UI, loading skeletons, empty states, and toasts.
+CSS-variable tokens in [`src/app/globals.css`](src/app/globals.css) (OKLCH color system, light/dark, spacing/radius/shadow scales, skeletons). Motion variants in [`src/lib/motion.ts`](src/lib/motion.ts). shadcn-style primitives in `src/components/ui`. Dark/light via `next-themes`. Includes a `⌘K` command palette, keyboard shortcuts (`N` to post, `/` to search), optimistic UI, loading skeletons, empty states, and toasts.
 
 ---
 
 ## Deployment
 
-**Production on BU VPS:** see **[docs/DEPLOY-BU.md](docs/DEPLOY-BU.md)** (Thai runbook — Resend subdomain, R2, nginx, PM2).
+**Current production: Coolify.** [`docker-compose.coolify.yml`](docker-compose.coolify.yml) runs the app (built from [`deploy/Dockerfile`](deploy/Dockerfile)) and Postgres 16.
 
-**Recommended (fully managed, free tiers):**
+- Set secrets in the Coolify UI, never in the repo: `POSTGRES_PASSWORD`, `AUTH_SECRET`, `DATABASE_URL`, `DIRECT_DATABASE_URL`, `NEXT_PUBLIC_APP_URL`, plus `RESEND_API_KEY` and `R2_*` when used.
+- The public URL is pinned with `PUBLIC_SITE_URL` in the compose file. Change it there, together with the Traefik `Host` rules, when the domain moves.
+- Migrations and `setup.sql` run on every container start. Demo data is added only while `SEED_DEMO=true`.
+- Pushing to `main` does not deploy by itself. Trigger the deploy in Coolify.
 
-1. **Database:** [Neon](https://neon.tech) or [Railway](https://railway.app) Postgres. Set `DATABASE_URL` (pooled) and `DIRECT_DATABASE_URL` (direct).
-2. **App:** [Vercel](https://vercel.com). Import the repo, add env vars. Build command is `pnpm build` (runs `prisma generate`).
-3. **First deploy DB init:** run `pnpm db:push && pnpm db:sql && pnpm db:seed` against the production database (locally with prod env, or a one-off job).
-4. **Email:** add a verified domain in Resend, set `RESEND_API_KEY` + `EMAIL_FROM`, set `DEV_LOG_OTP=false`.
-5. **Storage:** create an R2 bucket, set `STORAGE_DRIVER=r2` and the `R2_*` vars, expose a public bucket URL.
-6. **Realtime:** works on Vercel with graceful fallback. For durable streams, also deploy on Railway/Render and/or run `pnpm realtime:worker`.
+**Alternative: a plain VPS.** See [docs/DEPLOY-BU.md](docs/DEPLOY-BU.md) (Thai runbook with nginx, PM2, Resend and R2).
+
+**Alternative: managed hosting (Vercel + Neon or Railway Postgres).** Add the env vars, build with `pnpm build`, and run `pnpm db:setup:prod` once against the production database. Use `STORAGE_DRIVER=r2`, since the disk is not persistent there.
 
 ---
 
@@ -218,19 +235,18 @@ CSS-variable tokens in [`src/app/globals.css`](src/app/globals.css) (OKLCH color
 
 - Cursor-based pagination on the feed; indexed queries throughout (see `@@index` in the schema).
 - GIN indexes for full-text + trigram search.
-- RSC + streaming + route-level caching; client islands code-split (editor, palette).
+- Server components with streamed loading states; client code only where the page is interactive.
 - Feature-modular structure ready to split into a Turborepo (`packages/db`, `packages/ui`).
 - Storage and realtime are adapter-based, so swapping providers (R2 → S3, SSE → Pusher/Ably) is localized.
-- Next steps for very high scale: move rate limiting to Redis/Upstash, add a read replica, push search to Meilisearch, and run a dedicated realtime service.
+- Next steps for very high scale: turn on Upstash rate limiting, add a read replica, push search to Meilisearch, and run a dedicated realtime service.
 
 ---
 
 ## Roadmap
 
-- **v1 (this build):** auth, feed, posting, collaboration, profiles, spaces, DMs, realtime notifications, search, admin/moderation, safety.
-- **v1.1:** smarter recommendations & teammate matching, presence/typing indicators, richer analytics, email digests.
-- **v1.2:** PWA/offline, Thai/English i18n, project milestones & updates, events/hackathon mode.
-- **v2:** opportunities board (internships, gigs), org/club accounts, reputation via contributions (never vanity metrics).
+- **Shipped:** auth, feed, posting, collaboration requests, profiles, people directory, spaces, DMs, realtime notifications, search, admin and moderation, four languages, installable PWA with an offline page, opt-in email digest.
+- **Next:** project milestones and updates, events and hackathon mode, typing indicators, richer analytics.
+- **Later:** opportunities board (internships, gigs), club accounts, reputation through contributions (never vanity metrics).
 
 ---
 

@@ -10,7 +10,7 @@ Do **not** use em dash (`—` U+2014) or en dash (`–` U+2013) anywhere in prod
 Use a normal hyphen-minus (`-` U+002D) instead.
 
 Applies to:
-- `apps/web/messages/**/*.json` (TH/EN copy)
+- `messages/*.json` (EN/TH/ZH/JA copy)
 - UI strings, metadata, OG/alt text, emails, toasts
 - Empty placeholders (use `"-"` not `"—"`)
 - Ranges in copy (e.g. `1-2 minutes`, not `1–2`)

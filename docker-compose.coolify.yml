@@ -23,7 +23,7 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
-    # little is 2 vCPU / ~3GB - keep DB small next to agenda
+    # Shared host: keep the database small.
     mem_limit: 256m
     cpus: "0.4"
 
@@ -86,7 +86,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 45s
-    # Cap runtime for little (shared with agenda) - idle target ~20% host CPU
+    # Shared host: cap the runtime.
     mem_limit: 512m
     cpus: "0.5"
 
